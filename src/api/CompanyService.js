@@ -16,7 +16,7 @@ class CompanyService {
     const payload = { userId, companyName, country, state, streetAddress, registrationNumber, websiteUrl };
 
     // Get token from AuthService
-    const token = authService.getAccessToken();
+    const token = await authService.getValidAccessToken();
 
     console.log('Making API call to:', url);
     console.log('Payload:', { ...payload });
@@ -67,7 +67,7 @@ class CompanyService {
 
   async uploadKnowledgeBase(companyId, file) {
     try {
-      const token = authService.getAccessToken();
+      const token = await authService.getValidAccessToken();
       const formData = new FormData();
       formData.append('fileBinary', file);
 
@@ -133,7 +133,7 @@ class CompanyService {
   */
   async getCompaniesByUserId(userId) {
     try {
-      const token = authService.getAccessToken();
+      const token = await authService.getValidAccessToken();
       const url = `${this.baseUrl}${this.getCompaniesByUserIdPath}/${userId}`;
       const response = await fetch(url, {
         method: 'GET',

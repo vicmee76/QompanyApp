@@ -119,6 +119,27 @@ class AuthService {
     const user = this.getUser();
     return user?.role || 'user';
   }
+
+  // Get a valid access token (refresh if expired)
+  async getValidAccessToken() {
+    if (this.isAuthenticated()) {
+      return this.getAccessToken();
+    }
+    // If not authenticated but refresh token exists, try to refresh
+    const refreshToken = this.getRefreshToken();
+    if (refreshToken) {
+      try {
+        const newToken = await this.refreshAccessToken();
+        return newToken;
+      } catch (error) {
+        this.logout();
+        throw new Error('Session expired. Please log in again.');
+      }
+    } else {
+      this.logout();
+      throw new Error('Session expired. Please log in again.');
+    }
+  }
 }
 
 const authService = new AuthService();
