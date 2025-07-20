@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import GlobalStyles from './styles/GlobalStyles';
 import LandingPage from './pages/LandingPage';
 import SignUpPage from './pages/SignUpPage';
@@ -21,7 +21,7 @@ function App() {
   };
 
   return (
-    <Router>
+    <BrowserRouter>
       <GlobalStyles />
       <Routes>
         <Route path="/" element={<LandingPage />} />
@@ -32,7 +32,7 @@ function App() {
         <Route path="/create-company" element={<RequireAuth><CreateCompanyPage /></RequireAuth>} />
         <Route path="/upload-knowledge-base/:companyId" element={<UploadKnowledgeBasePage />} />
       </Routes>
-    </Router>
+    </BrowserRouter>
   );
 }
 

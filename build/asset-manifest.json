@@ -1,0 +1,16 @@
+{
+  "files": {
+    "main.css": "/static/css/main.20792d34.css",
+    "main.js": "/static/js/main.8ad81723.js",
+    "static/media/TwemojiMozilla.ttf": "/static/media/TwemojiMozilla.c993f93bd40b647e0b38.ttf",
+    "static/media/logo.png": "/static/media/logo.03c87bedeafd4c14924f.png",
+    "static/media/QLogo.png": "/static/media/QLogo.80caa13275f0a516afd9.png",
+    "index.html": "/index.html",
+    "main.20792d34.css.map": "/static/css/main.20792d34.css.map",
+    "main.8ad81723.js.map": "/static/js/main.8ad81723.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.20792d34.css",
+    "static/js/main.8ad81723.js"
+  ]
+}
