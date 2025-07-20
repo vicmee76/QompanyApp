@@ -1,0 +1,181 @@
+import authService from './AuthService';
+
+class CompanyService {
+
+
+  constructor() {
+    this.baseUrl = process.env.REACT_APP_QOMPANY_API_BASE_URL;
+    this.createCompanyPath = process.env.REACT_APP_QOMPANY_API_CREATE_COMPANY_PATH;
+    this.getCompaniesByUserIdPath = process.env.REACT_APP_QOMPANY_API_GET_COMPANIES_BY_USER_ID_PATH;    
+    this.uploadKnowledgeBasePath = process.env.REACT_APP_QOMPANY_API_UPLOAD_DOC_PATH;
+  }
+
+
+  async createCompany({ userId, companyName, country, state, streetAddress, registrationNumber, websiteUrl }) {
+    const url = `${this.baseUrl}${this.createCompanyPath}`;
+    const payload = { userId, companyName, country, state, streetAddress, registrationNumber, websiteUrl };
+
+    // Get token from AuthService
+    const token = authService.getAccessToken();
+
+    console.log('Making API call to:', url);
+    console.log('Payload:', { ...payload });
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'accept': 'application/json',
+          ...(token ? { 'authorization': `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      const data = await response.json();
+      if (data.result) {
+        return {
+          ok: data.result.success === true,
+          data: {
+            message: data.result.message,
+            code: data.result.code,
+            data: data.result.data
+          }
+        };
+      } else {
+        return {
+          ok: false,
+          data: {
+            message: 'Invalid response format',
+            code: 500,
+            data: null
+          }
+        };
+      }
+    } catch (error) {
+      clearTimeout(timeout);
+      if (error.name === 'AbortError') {
+        throw new Error('Request timed out. Please try again.');
+      }
+      throw error;
+    }
+  }
+
+  async uploadKnowledgeBase(companyId, file) {
+    try {
+      const token = authService.getAccessToken();
+      const formData = new FormData();
+      formData.append('fileBinary', file);
+
+      // Read file as base64
+      const fileBase64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          // reader.result is a data URL: 'data:<type>;base64,<base64string>'
+          resolve(reader.result);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      formData.append('fileBase64', fileBase64);
+
+      const url = `${this.baseUrl}${this.uploadKnowledgeBasePath}/${companyId}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          ...(token ? { 'authorization': `Bearer ${token}` } : {})
+        },
+        body: formData,
+      });
+      const data = await response.json();
+      if (data.result) {
+        return {
+          ok: data.result.success === true,
+          data: {
+            message: data.result.message,
+            code: data.result.code,
+            data: data.result.data
+          }
+        };
+      } else {
+        return {
+          ok: false,
+          data: {
+            message: 'Invalid response format',
+            code: 500,
+            data: null
+          }
+        };
+      }
+    } catch (error) {
+      console.error('CompanyService.uploadKnowledgeBase error:', error);
+      return {
+        ok: false,
+        data: {
+          message: error.message || 'Network or server error',
+          code: 500,
+          data: null
+        }
+      };
+    }
+  }
+
+
+
+
+  /*
+  Get companies by user id
+  
+  */
+  async getCompaniesByUserId(userId) {
+    try {
+      const token = authService.getAccessToken();
+      const url = `${this.baseUrl}${this.getCompaniesByUserIdPath}/${userId}`;
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'accept': 'application/json',
+          ...(token ? { 'authorization': `Bearer ${token}` } : {})
+        },
+      });
+      const data = await response.json();
+      console.log('API Response:', data);
+      if (data.result) {
+        return {
+          ok: data.result.success === true,
+          data: {
+            message: data.result.message,
+            code: data.result.code,
+            data: data.result.data
+          }
+        };
+      } else {
+        return {
+          ok: false,
+          data: {
+            message: 'Invalid response format',
+            code: 500,
+            data: null
+          }
+        };
+      }
+    } catch (error) {
+      console.error('CompanyService.getCompaniesByUserId error:', error);
+      return {
+        ok: false,
+        data: {
+          message: error.message || 'Network or server error',
+          code: 500,
+          data: null
+        }
+      };
+    }
+  }
+}
+
+const companyService = new CompanyService();
+export default companyService; 
