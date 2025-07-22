@@ -15,7 +15,6 @@ class CompanyService {
     const url = `${this.baseUrl}${this.createCompanyPath}`;
     const payload = { userId, companyName, country, state, streetAddress, registrationNumber, websiteUrl };
 
-    // Get token from AuthService
     const token = await authService.getValidAccessToken();
 
     console.log('Making API call to:', url);

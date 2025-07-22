@@ -5,17 +5,10 @@ import authService from '../api/AuthService';
 import Footer from '../components/layout/Footer';
 import { useNavigate } from 'react-router-dom';
 import companyService from '../api/CompanyService';
+import { FaComments } from 'react-icons/fa';
 // Simple icon components for meta row
-const BuildingIcon = () => <span role="img" aria-label="building">🏢</span>;
 const GlobeIcon = () => <span role="img" aria-label="globe">🌍</span>;
 const UserIcon = () => <span role="img" aria-label="user">👤</span>;
-const LayersIcon = () => <span role="img" aria-label="layers">🗂️</span>;
-const LinkIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" style={{ marginLeft: 2, verticalAlign: 'middle' }}>
-    <path d="M7.5 12.5L12.5 7.5" stroke="#2563eb" strokeWidth="1.5" strokeLinecap="round"/>
-    <path d="M11.25 6.25H14.5C15.1904 6.25 15.75 6.80964 15.75 7.5V14.5C15.75 15.1904 15.1904 15.75 14.5 15.75H7.5C6.80964 15.75 6.25 15.1904 6.25 14.5V11.25" stroke="#2563eb" strokeWidth="1.5" strokeLinecap="round"/>
-  </svg>
-);
 
 const CompanyListWrapper = styled.div`
   padding: 16px;
@@ -49,16 +42,6 @@ const WebsiteLink = styled.a`
   }
 `;
 
-const ChatUrl = styled.a`
-  color: #059669;
-  text-decoration: underline;
-  font-size: 13px;
-  margin-left: 6px;
-  &:hover {
-    color: #047857;
-  }
-`;
-
 // Dynamic border color: gray if docPaths is null, green if not
 const getBorderColor = (docPaths) => (docPaths == null ? '#D1D5DB' : '#10B981');
 
@@ -81,27 +64,12 @@ const TitleRow = styled.div`
   align-items: center;
 `;
 
-const CompanyId = styled.span`
-  font-size: 12px;
-  color: #6B7280;
-  margin-right: 8px;
-`;
-
 const CompanyName = styled.span`
   font-weight: bold;
   font-size: 16px;
   color: #111827;
 `;
 
-const StatusBadge = styled.span`
-  display: inline-block;
-  border-radius: 999px;
-  padding: 2px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  background: ${({ isActive }) => isActive ? '#E5F9F1' : '#F3F4F6'};
-  color: ${({ isActive }) => isActive ? '#10B981' : '#6B7280'};
-`;
 
 const MetaRow = styled.div`
   display: flex;
@@ -117,6 +85,20 @@ const IconText = styled.span`
   display: flex;
   align-items: center;
   gap: 4px;
+`;
+
+const ActionRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
 `;
 
 const DashboardContainer = styled.div`
@@ -202,44 +184,6 @@ const CreateCompanyButton = styled.button`
   }
 `;
 
-const StatsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 24px;
-  margin-bottom: 24px;
-`;
-
-const StatCard = styled.div`
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border-left: 4px solid ${props => props.color || '#3b82f6'};
-`;
-
-const StatTitle = styled.div`
-  font-size: 14px;
-  font-weight: 500;
-  color: #6b7280;
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-`;
-
-const StatValue = styled.div`
-  font-size: 32px;
-  font-weight: 700;
-  color: #111827;
-  margin-bottom: 4px;
-`;
-
-const StatChange = styled.div`
-  font-size: 14px;
-  color: ${props => props.positive ? '#10b981' : '#ef4444'};
-  display: flex;
-  align-items: center;
-  gap: 4px;
-`;
 
 const ContentGrid = styled.div`
   display: grid;
@@ -265,64 +209,11 @@ const CardTitle = styled.h3`
   margin-bottom: 16px;
 `;
 
-const ActivityItem = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid #f3f4f6;
-  
-  &:last-child {
-    border-bottom: none;
-  }
-`;
 
-const ActivityIcon = styled.div`
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: ${props => props.color || '#e5e7eb'};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 12px;
-  flex-shrink: 0;
-`;
-
-const ActivityContent = styled.div`
-  flex: 1;
-`;
-
-const ActivityTitle = styled.div`
-  font-size: 14px;
-  font-weight: 500;
-  color: #111827;
-  margin-bottom: 2px;
-`;
-
-const ActivityTime = styled.div`
-  font-size: 12px;
-  color: #6b7280;
-`;
-
-const DocTable = styled.table`
-  width: 100%;
-  margin-top: 10px;
-  border-collapse: collapse;
-  background: #F9FAFB;
-`;
-
-const DocRow = styled.tr`
-  border-bottom: 1px solid #E5E7EB;
-`;
-
-const DocCell = styled.td`
-  padding: 6px 8px;
-  font-size: 13px;
-  color: #374151;
-`;
 
 const DocLink = styled.a`
   color: #2563eb;
+  font-size: 13px;
   text-decoration: underline;
   &:hover { color: #1d4ed8; }
 `;
@@ -342,18 +233,64 @@ const DocIcon = () => (
 
 const ChangeDocButton = styled.button`
   margin-top: 6px;
-  background: #F3F4F6;
-  color: #2563eb;
+  margin-left: 10px;
+  background: rgb(8, 129, 255);
+  color: #fff;
   border: none;
   border-radius: 6px;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: 13px;
+  height: 24px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.2s;
   &:hover {
-    background: #E0E7EF;
-    color: #1d4ed8;
+    background: rgb(20, 38, 69);
+  }
+`;
+
+const ChatIconButton = styled.a`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #047857;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  margin-left: 10px;
+  width: 32px;
+  height: 28px;
+  font-size: 16px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+  &:hover {
+    background: #047857;
+  }
+  text-decoration: none;
+`;
+
+const Tooltip = styled.div`
+  visibility: hidden;
+  opacity: 0;
+  width: 400px;
+  background: #047857;
+  color: #fff;
+  text-align: left;
+  border-radius: 6px;
+  padding: 8px 12px;
+  position: absolute;
+  z-index: 10;
+  left: 110%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  pointer-events: none;
+  transition: opacity 0.2s;
+
+  ${ChatIconButton}:hover & {
+    visibility: visible;
+    opacity: 1;
   }
 `;
 
@@ -440,9 +377,16 @@ const DashboardPage = () => {
                       <div>
                         <CompanyName>{company.companyName || company.name || 'Unnamed Company'}</CompanyName>
                       </div>
-                      <StatusBadge isActive={company.isActive}>
-                        {company.isActive ? 'Active' : 'Not Active'}
-                      </StatusBadge>
+                      {company.chatUrl && typeof company.docPaths === 'string' && company.docPaths.trim() !== '' && (
+                        <ChatIconButton href={company.chatUrl} target="_blank" rel="noopener noreferrer">
+                          <FaComments />
+                          <Tooltip>
+                            Open a chat with your company AI assistant. Ask questions and get instant answers about this company.
+                            <br></br>
+                            You can add this on your website, so that your customers can chat with your AI assistant.
+                          </Tooltip>
+                        </ChatIconButton>
+                      )}
                     </TitleRow>
                     
                     <MetaRow>
@@ -458,47 +402,34 @@ const DashboardPage = () => {
                           </IconText>
                         )}
                     
-                      {company.chatUrl && (
-                        <ChatUrl href={company.chatUrl} target="_blank" rel="noopener noreferrer">Chat</ChatUrl>
-                      )}
                     </MetaRow>
                     <br></br>
-                    {company.docPaths == null && (
-                      <UploadButton onClick={() => handleUploadKB(company._id)}>
-                        Upload Knowledge Base
-                      </UploadButton>
-                    )}
-                    {/* Document Table */}
-                    {(() => {
-                      try {
-                        if (typeof company.docPaths === 'string' && company.docPaths.trim() !== '') {
-                          const isPdf = company.docPaths.toLowerCase().endsWith('.pdf');
-                          const isDoc = company.docPaths.toLowerCase().endsWith('.doc') || company.docPaths.toLowerCase().endsWith('.docx');
-                          return (
-                            <DocTable>
-                              <tbody>
-                                <DocRow>
-                                  <DocCell style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                                    <div>
-                                      {isPdf ? <PdfIcon /> : isDoc ? <DocIcon /> : null}
-                                      <DocLink href={company.docPaths} target="_blank" rel="noopener noreferrer">
-                                        {company.companyName + ' Knowledge Base'}
-                                      </DocLink>
-                                    </div>
-                                    <ChangeDocButton onClick={() => handleUploadKB(company._id)}>
-                                      Change Document
-                                    </ChangeDocButton>
-                                  </DocCell>
-                                </DocRow>
-                              </tbody>
-                            </DocTable>
-                          );
-                        }
-                        return null;
-                      } catch (err) {
-                        return <div style={{ color: 'red', fontSize: 12 }}>Error loading document link</div>;
-                      }
-                    })()}
+                    {/* Unified action/document row */}
+                    <ActionRow>
+                      {/* Document Link with Icon */}
+                      {typeof company.docPaths === 'string' && company.docPaths.trim() !== '' && (
+                        <>
+                          {company.docPaths.toLowerCase().endsWith('.pdf') ? <PdfIcon /> : (company.docPaths.toLowerCase().endsWith('.doc') || company.docPaths.toLowerCase().endsWith('.docx')) ? <DocIcon /> : null}
+                          <DocLink href={company.docPaths} target="_blank" rel="noopener noreferrer">
+                            {company.companyName + ' Knowledge Base'}
+                          </DocLink>
+                        </>
+                      )}
+                      {/* Upload Button (if no doc) */}
+                      {company.docPaths == null && (
+                        <UploadButton onClick={() => handleUploadKB(company._id)}>
+                          Upload Knowledge Base
+                        </UploadButton>
+                      )}
+                      {/* Change Document Button (if doc exists) */}
+                      {typeof company.docPaths === 'string' && company.docPaths.trim() !== '' && (
+                        <ChangeDocButton onClick={() => handleUploadKB(company._id)}>
+                          Change Document
+                        </ChangeDocButton>
+                      )}
+                      {/* Chat Icon Button (if doc and chatUrl exist) */}
+                     
+                    </ActionRow>
                   </CompanyCard>
                 ))
               )}
