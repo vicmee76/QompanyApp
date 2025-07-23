@@ -47,7 +47,7 @@ const HeaderBar = styled.div`
 const CompanyNameCorner = styled.div`
   font-size: 1.5rem;
   font-weight: 600;
-  color: #1A1A1A;
+  color:rgb(8, 129, 255);
   letter-spacing: 0.01em;
   @media (max-width: 600px) {
     font-size: 1.2rem;
@@ -156,7 +156,7 @@ const SearchButton = styled.button`
   position: absolute;
   right: 20px;
   bottom: 8px;
-  background: #000;
+  background: rgb(8, 129, 255);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -170,7 +170,7 @@ const SearchButton = styled.button`
   transition: background 0.2s;
   margin-left: 8px;
   &:hover {
-    background: rgb(8, 129, 255);
+    background: rgb(20, 38, 69);
   }
 `;
 
@@ -207,7 +207,6 @@ const InfoFooter = styled.footer`
   background: #fff;
   padding: 12px 0 12px 0;
   z-index: 300;
-  box-shadow: 0 -1px 6px rgba(0,0,0,0.03);
 `;
 
 const SuggestionsRow = styled.div`
@@ -229,7 +228,8 @@ const SuggestionButton = styled.button`
   cursor: pointer;
   transition: background 0.2s;
   &:hover {
-    background: #E0E0E0;
+    background: rgb(8, 129, 255);
+    color: #fff;
   }
 `;
 
@@ -539,12 +539,12 @@ const AboutUsPage = () => {
       </CenteredContent>
       {showSuggestions && (
         <Footer>
-          Powered by <a href="https://qompany.ai" target="_blank" rel="noopener noreferrer" style={{ color: 'rgb(8, 129, 255)', textDecoration: 'none' }}>Qompany.</a> By using this service you agree to our Terms and Privacy Policy.
+          Powered by <a href="https://qompany.ai" target="_blank" rel="noopener noreferrer" style={{ color: 'rgb(8, 129, 255)', textDecoration: 'none' }}>Qompany.</a>  T&C applies.
         </Footer>
       )}
       {!showSuggestions && (
         <InfoFooter>
-         Responses are gotten from the <b style={{color: 'rgb(8, 129, 255)'}}>{companyName}</b> knowledge base. Mistakes might happen in our response.
+          <b style={{color: 'rgb(8, 129, 255)'}}>{companyName}</b> knowledge. Mistakes might happen in our response.
           </InfoFooter>
       )}
     </PageWrapper>
