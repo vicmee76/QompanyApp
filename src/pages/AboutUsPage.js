@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import styled, { keyframes } from 'styled-components';
 import QompanyLogo from '../assets/images/logo.png';
-import { FaPaperPlane } from 'react-icons/fa';
+import { FaPaperPlane, FaRegCopy, FaInfoCircle } from 'react-icons/fa';
 import companyService from '../api/CompanyService';
 import chatService from '../api/ChatService';
 import { allSuggestions, getRandomSuggestions } from '../data/suggestions';
@@ -57,7 +57,8 @@ const CompanyNameCorner = styled.div`
 const SearchCard = styled.div`
   background: #fff;
   border-radius: 16px;
-  border: 1px solid rgb(212, 212, 212);
+  border: 1px solid rgb(211, 211, 211);
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
   padding: 20px;
   width: 100%;
   max-width: 800px;
@@ -74,7 +75,8 @@ const SearchCard = styled.div`
     margin: 0 auto;
     border-radius: 16px;
     z-index: 101;
-    border: 1px solid rgb(238, 238, 238);
+    border: 1px solid rgb(173, 173, 173);
+    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
   `}
 `;
 
@@ -281,6 +283,70 @@ const Dots = styled.span`
   span:nth-child(3) { animation-delay: 0.4s; }
 `;
 
+const CopyIcon = styled.span`
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  color: #888;
+  cursor: pointer;
+  font-size: 1.1em;
+  transition: color 0.2s;
+  &:hover {
+    color: rgb(8, 129, 255);
+  }
+`;
+
+const CopyTooltip = styled.span`
+  margin-left: 8px;
+  color: #1A1A1A;
+  font-size: 12px;
+  background: #f5f5f5;
+  border-radius: 6px;
+  padding: 2px 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+`;
+
+const CopyRow = styled.div`
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 6px;
+`;
+
+const InfoIcon = styled.span`
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  color: #bbb;
+  cursor: pointer;
+  font-size: 1.1em;
+  position: relative;
+  &:hover {
+    color: rgb(8, 129, 255);
+  }
+`;
+
+const InfoTooltip = styled.span`
+  position: absolute;
+  left: 120%;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #222;
+  color: #fff;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  ${InfoIcon}:hover & {
+    opacity: 1;
+    pointer-events: auto;
+  }
+`;
+
 const AboutUsPage = () => {
   const [inputValue, setInputValue] = useState('');
   const sessionGuidRef = useRef(null);
@@ -381,7 +447,7 @@ const AboutUsPage = () => {
         }
         setChatMessages((prev) => [
           ...prev,
-          { text: formatTextToHtml(responseText), isUser: false }
+          { text: formatTextToHtml(responseText), isUser: false, timestamp: new Date().toISOString() }
         ]);
       } catch (err) {
         setThinking(false);
@@ -457,11 +523,12 @@ const AboutUsPage = () => {
                   <ResponseRow key={idx} style={{ marginTop: isResponseGap ? 20 : 0 }}>
                     <Avatar src={process.env.PUBLIC_URL + '/favicon.png'} alt="AI" />
                     <ChatBubble isUser={false}>
-                      {isLast ? (
-                        <TypewriterText text={msg.text} animate={isLast} rich />
-                      ) : (
-                        <span dangerouslySetInnerHTML={{ __html: msg.text }} />
-                      )}
+                      <ResponseWithCopy
+                        text={msg.text}
+                        isTypewriter={isLast}
+                        animate={isLast}
+                        timestamp={msg.timestamp}
+                      />
                     </ChatBubble>
                   </ResponseRow>
                 );
@@ -589,6 +656,64 @@ function TypewriterText({ text, animate, rich }) {
     return <span dangerouslySetInnerHTML={{ __html: displayed }} ref={chatEndRef} />;
   }
   return <span>{displayed}<span ref={chatEndRef} /></span>;
+}
+
+// ResponseWithCopy component for response bubble with copy icon and feedback
+function ResponseWithCopy({ text, isTypewriter, animate, timestamp }) {
+  const [copied, setCopied] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
+  // Remove HTML tags for plain text copy
+  function stripHtml(html) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || '';
+  }
+  const handleCopy = () => {
+    const plainText = stripHtml(text);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(plainText)
+        .then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1200);
+        })
+        .catch(() => {
+          fallbackCopy(plainText);
+        });
+    } else {
+      fallbackCopy(plainText);
+    }
+  };
+
+  function fallbackCopy(plainText) {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = plainText;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'absolute';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1200);
+    } catch (err) {
+      alert('Copy not supported in this browser.');
+    }
+  }
+  return (
+    <>
+      {isTypewriter ? (
+        <TypewriterText text={text} animate={animate} rich />
+      ) : (
+        <span dangerouslySetInnerHTML={{ __html: text }} />
+      )}
+      <CopyRow>
+        <CopyIcon title="Copy response" onClick={handleCopy}><FaRegCopy /></CopyIcon>
+        {copied && <CopyTooltip>Copied!</CopyTooltip>}
+      </CopyRow>
+    </>
+  );
 }
 
 // Helper to generate a GUID
