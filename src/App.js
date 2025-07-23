@@ -8,6 +8,7 @@ import VerifyTokenPage from './pages/VerifyTokenPage';
 import DashboardPage from './pages/DashboardPage';
 import CreateCompanyPage from './pages/CreateCompanyPage';
 import UploadKnowledgeBasePage from './pages/UploadKnowledgeBasePage';
+import AboutUsPage from './pages/AboutUsPage';
 import authService from './api/AuthService';
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/create-company" element={<RequireAuth><CreateCompanyPage /></RequireAuth>} />
         <Route path="/upload-knowledge-base/:companyId" element={<UploadKnowledgeBasePage />} />
+        <Route path="/about-us" element={<AboutUsPage />} />
       </Routes>
     </BrowserRouter>
   );

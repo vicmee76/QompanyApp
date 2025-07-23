@@ -2,15 +2,10 @@ import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
-import userService from '../api/UserService';
 import authService from '../api/AuthService';
 import Snackbar from '../components/ui/Snackbar';
 import { useNavigate } from 'react-router-dom';
-import Select from 'react-select';
-import countryList from 'react-select-country-list';
 import companyService from '../api/CompanyService';
-import countryStates from '../data/countryStates';
-import { CountrySelect, StateSelect } from 'react-country-state-city';
 import 'react-country-state-city/dist/react-country-state-city.css';
 
 const Container = styled.div`
@@ -98,17 +93,6 @@ const Input = styled.input`
   &:focus { outline: none; border-color: rgb(8, 129, 255); }
 `;
 
-const StyledSelect = styled.select`
-  height: 48px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
-  font-size: 14px;
-  color: #111;
-  background: #fff;
-  transition: border-color 0.3s ease;
-  &:focus { outline: none; border-color: rgb(8, 129, 255); }
-`;
 
 const PrimaryButton = styled.button`
   height: 48px;
@@ -137,15 +121,6 @@ const BackArrow = styled.span`
   }
 `;
 
-// Example country/state data (replace with a real list or API in production)
-const COUNTRY_STATE_MAP = {
-  Nigeria: [
-    'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
-  ],
-  USA: ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'],
-  Canada: ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'Nova Scotia', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan'],
-  // Add more countries and their states as needed
-};
 
 const NIGERIAN_STATES = [
   'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
@@ -166,29 +141,18 @@ const CreateCompanyPage = () => {
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState('');
   const [success, setSuccess] = useState(false);
-  const [countrySearch, setCountrySearch] = useState('');
-  const [stateSearch, setStateSearch] = useState('');
 
   useEffect(() => {
     document.title = 'Qompany - Create Company';
     if (!user) navigate('/login');
   }, [user, navigate]);
 
-  // Remove countryList, filteredCountries, and handleCountrySelect logic
-  const states = countryStates[formData.country] || [];
-  // Remove countryRegionData and related logic
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
     setApiError('');
-  };
-
-  const handleStateSelect = (opt) => {
-    setFormData(prev => ({ ...prev, state: opt ? opt.value : '' }));
-    setStateSearch('');
-    if (errors.state) setErrors(prev => ({ ...prev, state: '' }));
   };
 
   const validateForm = () => {

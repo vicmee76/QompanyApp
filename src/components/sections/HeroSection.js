@@ -38,18 +38,6 @@ const Subtext = styled.p`
   line-height: 1.6;
 `;
 
-const FeaturesList = styled.div`
-  display: flex;
-  justify-content: center;
-  gap: 32px;
-  margin-bottom: 48px;
-  flex-wrap: wrap;
-  
-  @media (max-width: 768px) {
-    gap: 16px;
-  }
-`;
-
 
 const HeroSection = () => {
   return (

@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { components, theme } from '../../config/designSystem';
+import { components } from '../../config/designSystem';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import { useState, useEffect, useRef } from 'react';
@@ -53,7 +53,7 @@ const examplePlaceholders = [
 
 const ChatInput = () => {
   const [message, setMessage] = useState('');
-  const [isPrivate, setIsPrivate] = useState(true);
+  const [isPrivate] = useState(true);
   const [placeholder, setPlaceholder] = useState(examplePlaceholders[0]);
   const [typingIdx, setTypingIdx] = useState(0);
   const [charIdx, setCharIdx] = useState(0);

@@ -63,13 +63,6 @@ const FormGroup = styled.div`
   gap: 8px;
 `;
 
-const Label = styled.label`
-  font-size: 14px;
-  font-weight: 500;
-  color: #111111;
-  text-align: left;
-`;
-
 const Input = styled.input`
   height: 48px;
   padding: 12px 16px;

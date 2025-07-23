@@ -75,23 +75,6 @@ const Form = styled.form`
   gap: 16px;
 `;
 
-const Label = styled.label`
-  font-size: 14px;
-  font-weight: 500;
-  color: #111;
-`;
-
-const Input = styled.input`
-  height: 48px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
-  font-size: 14px;
-  color: #111;
-  transition: border-color 0.3s ease;
-  &::placeholder { color: #9ca3af; }
-  &:focus { outline: none; border-color: rgb(8, 129, 255); }
-`;
 
 const PrimaryButton = styled.button`
   height: 48px;
@@ -107,35 +90,6 @@ const PrimaryButton = styled.button`
   &:disabled { background-color: #9ca3af; cursor: not-allowed; }
 `;
 
-const FileInputWrapper = styled.div`
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-`;
-
-const HiddenInput = styled.input`
-  opacity: 0;
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-`;
-
-const FileButton = styled.label`
-  display: inline-block;
-  padding: 12px 24px;
-  background: rgb(8, 129, 255);
-  color: #fff;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background 0.3s;
-  &:hover { background: rgb(20, 38, 69); }
-`;
 
 const FileUploadCard = styled.div`
   padding: 24px;
@@ -212,22 +166,6 @@ const RemoveButton = styled.button`
   }
 `;
 
-const RemoveTextButton = styled.button`
-  margin-top: 12px;
-  color: #555;
-  font-size: 14px;
-  text-align: center;
-  background: none;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'Inter', sans-serif;
-  &:hover {
-    color: #FF5722;
-  }
-`;
 
 const UploadKnowledgeBasePage = () => {
   const { companyId } = useParams();

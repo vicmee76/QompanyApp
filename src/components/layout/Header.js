@@ -1,6 +1,5 @@
 import styled from 'styled-components';
-import { components, spacing } from '../../config/designSystem';
-import Container from '../ui/Container';
+import { components } from '../../config/designSystem';
 import Button from '../ui/Button';
 import Logo from '../ui/Logo';
 import { useState, useEffect } from 'react';
@@ -71,15 +70,6 @@ const UserInfo = styled.div`
   }
 `;
 
-const UserName = styled.span`
-  font-size: 14px;
-  color: #333;
-  font-weight: 500;
-  
-  @media (max-width: 768px) {
-    display: none;
-  }
-`;
 
 const LogoutButton = styled(Button)`
   background:rgb(211, 209, 209) ;
