@@ -3,106 +3,225 @@ import { spacing, theme } from '../../config/designSystem';
 import Container from '../ui/Container';
 
 const FeaturesContainer = styled.section`
-  padding: ${spacing.large} 0;
-  background: rgba(255, 255, 255, 0.5);
+  padding: 80px 0 96px 0;
 `;
 
 const SectionTitle = styled.h2`
   text-align: center;
-  margin-bottom: 48px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  margin-bottom: 24px;
+  font-size: 36px;
+  font-weight: 600;
+  color: #22223b;
+  @media (max-width: 600px) {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+`;
+
+const SectionSubtitle = styled.p`
+  text-align: center;
+  margin-top: 50px;
+  margin-bottom: 50px;
+  font-size: 1.15rem;
+  color: #6b7280;
+  font-weight: 400;
+  @media (max-width: 600px) {
+    font-size: 1rem;
+    margin-top: 18px;
+    margin-bottom: 18px;
+  }
 `;
 
 const FeaturesGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 32px;
-  margin-top: 48px;
+  grid-template-columns: 1fr;
+  gap: 40px;
+  margin-top: 0;
+  @media (min-width: 600px) {
+    grid-template-columns: 1fr 1fr;
+  }
 `;
 
 const FeatureCard = styled.div`
-  background: rgba(255, 255, 255, 0.8);
-  border-radius: ${theme.borderRadius};
-  padding: 32px;
-  box-shadow: ${theme.boxShadow};
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  
+  background: rgb(235, 242, 255);
+  border-radius: 20px;
+  border: 1.5px solid rgb(211, 224, 249);
+  padding: 30px;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: left;
+  transition: box-shadow 0.3s cubic-bezier(0.4,0.2,0.2,1), border-color 0.3s cubic-bezier(0.4,0.2,0.2,1), transform 0.3s cubic-bezier(0.4,0.2,0.2,1);
+  will-change: transform, box-shadow, border-color;
   &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    border-color: rgb(8, 129, 255);
+    box-shadow: 0 8px 32px rgba(4, 120, 87, 0.13);
+    transform: translateY(-8px) scale(1.035);
+  }
+  @media (max-width: 600px) {
+    border-radius: 10px;
+    padding: 14px;
   }
 `;
 
 const FeatureIcon = styled.div`
-  width: 60px;
-  height: 60px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: ${({ bg }) => bg || '#e0f2f1'};
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
-  margin-bottom: 20px;
-  color: white;
+  font-size: 1.5rem;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(4, 120, 87, 0.06);
+  @media (max-width: 600px) {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
 `;
 
 const FeatureTitle = styled.h3`
-  font-size: 20px;
+  font-size: 1.08rem;
   font-weight: 600;
-  margin-bottom: 12px;
-  color: #333;
+  color: #22223b;
+  text-align: left;
+  margin-bottom: 10px;
+  @media (max-width: 600px) {
+    font-size: 0.98rem;
+    margin-bottom: 6px;
+  }
 `;
 
 const FeatureDescription = styled.p`
-  color: #666;
-  line-height: 1.6;
+  color: #4b5563;
+  line-height: 1.8;
+  font-size: 1.01rem;
+  text-align: left;
+  margin: 0;
+  margin-top: 10px;
+  @media (max-width: 600px) {
+    font-size: 0.93rem;
+    margin-top: 4px;
+  }
 `;
 
-const FeaturesSection = () => {
-  const features = [
-    {
-      icon: "🤖",
-      title: "AI-Powered Intelligence",
-      description: "Advanced machine learning algorithms that understand your company's context and provide accurate, relevant answers."
-    },
-    {
-      icon: "🔒",
-      title: "Enterprise Security",
-      description: "Bank-level encryption and privacy controls ensure your company data stays secure and confidential."
-    },
-    {
-      icon: "📊",
-      title: "Document Analysis",
-      description: "Upload and analyze company documents, policies, and procedures with intelligent text processing."
-    },
-    {
-      icon: "⚡",
-      title: "Instant Responses",
-      description: "Get answers to your questions in seconds, not hours. Available 24/7 for your team."
-    },
-    {
-      icon: "👥",
-      title: "Team Collaboration",
-      description: "Share insights and answers with your team members while maintaining access controls."
-    },
-    {
-      icon: "📈",
-      title: "Analytics & Insights",
-      description: "Track usage patterns and gain insights into common questions and knowledge gaps."
-    }
-  ];
+// Color arrays for icon and badge backgrounds
+const iconColors = [
+  '#047857', // green
+  '#2563eb', // blue
+  '#f59e42', // orange
+  '#a21caf', // purple
+  '#eab308', // yellow
+  '#dc2626', // red
+];
+const badgeColors = [
+  '#e0f2f1', // green bg
+  '#e0e7ff', // blue bg
+  '#fff7ed', // orange bg
+  '#f3e8ff', // purple bg
+  '#fef9c3', // yellow bg
+  '#fee2e2', // red bg
+];
 
+// Custom SVGs for each feature, now using color props
+const featureSVGs = [
+  // 1. Company Knowledge Base
+  (color) => (
+    <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="10" width="36" height="28" rx="6" fill="#E0F2F1"/>
+      <rect x="12" y="16" width="24" height="16" rx="3" fill={color}/>
+      <rect x="16" y="20" width="16" height="2.5" rx="1.25" fill="#fff"/>
+      <rect x="16" y="25" width="10" height="2" rx="1" fill="#B2DFDB"/>
+    </svg>
+  ),
+  // 2. Smart Document
+  (color) => (
+    <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="8" width="28" height="32" rx="4" fill="#E0F2F1"/>
+      <rect x="16" y="14" width="16" height="2.5" rx="1.25" fill={color}/>
+      <rect x="16" y="20" width="12" height="2" rx="1" fill="#B2DFDB"/>
+      <rect x="16" y="26" width="10" height="2" rx="1" fill="#B2DFDB"/>
+      <rect x="16" y="32" width="8" height="2" rx="1" fill="#B2DFDB"/>
+      <rect x="28" y="8" width="10" height="10" rx="2" fill={color}/>
+    </svg>
+  ),
+  // 3. AI-Powered Assistant
+  (color) => (
+    <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="24" cy="28" rx="16" ry="10" fill="#E0F2F1"/>
+      <circle cx="24" cy="20" r="10" fill={color}/>
+      <ellipse cx="20" cy="19" rx="1.5" ry="2" fill="#fff"/>
+      <ellipse cx="28" cy="19" rx="1.5" ry="2" fill="#fff"/>
+      <rect x="21" y="24" width="6" height="2" rx="1" fill="#B2DFDB"/>
+    </svg>
+  ),
+  // 4. Unique Shareable Chat Page
+  (color) => (
+    <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="12" width="32" height="24" rx="4" fill="#E0F2F1"/>
+      <rect x="14" y="18" width="20" height="10" rx="2" fill={color}/>
+      <rect x="18" y="22" width="12" height="2" rx="1" fill="#B2DFDB"/>
+      <circle cx="38" cy="16" r="3" fill={color}/>
+    </svg>
+  ),
+  // 5. Secure Cloud Storage Integration
+  (color) => (
+    <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="24" cy="32" rx="16" ry="8" fill="#E0F2F1"/>
+      <rect x="14" y="18" width="20" height="16" rx="4" fill={color}/>
+      <rect x="20" y="26" width="8" height="6" rx="2" fill="#fff"/>
+      <rect x="22" y="28" width="4" height="2" rx="1" fill="#B2DFDB"/>
+    </svg>
+  ),
+  // 6. Q&A Logging and Analytics
+  (color) => (
+    <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="32" width="6" height="8" rx="2" fill={color}/>
+      <rect x="20" y="24" width="6" height="16" rx="2" fill={color}/>
+      <rect x="32" y="16" width="6" height="24" rx="2" fill={color}/>
+      <ellipse cx="24" cy="40" rx="16" ry="4" fill="#E0F2F1"/>
+      <circle cx="38" cy="12" r="4" fill={color}/>
+    </svg>
+  ),
+];
+
+const features = [
+  {
+    title: "Company Knowledge Base",
+    description: "Upload PDFs like your mission, services, and policies, or just add your website. We’ll extract, clean, and embed the content to power fast, AI-driven answers for your customers."
+  },
+  {
+    title: "Q&A Logging and Analytics",
+    description: "Every question and AI response is logged for analytics, customer support insights, and training refinements."
+  },
+  
+  {
+    title: "Secure Cloud Storage Integration",
+    description: "Files are securely stored in the cloud with encryption, access control, and saved metadata."
+  },
+  {
+    title: "AI-Powered Assistant",
+    description: "Creates a chatbot trained on your data—ready to answer questions via a public link or embed. Get a custom, branded chat page —fully responsive and mobile-ready"
+  },
+  
+];
+
+const FeaturesSection = () => {
   return (
     <FeaturesContainer id="features">
       <Container>
-        <SectionTitle>Why Choose Qompany AI?</SectionTitle>
+        <SectionTitle>Features</SectionTitle>
+        <SectionSubtitle>Everything you need to power your company knowledge and AI chat.</SectionSubtitle>
+        <br />
         <FeaturesGrid>
           {features.map((feature, index) => (
             <FeatureCard key={index}>
-              <FeatureIcon>{feature.icon}</FeatureIcon>
+              <FeatureIcon bg={badgeColors[index]}>
+                {featureSVGs[index](iconColors[index])}
+              </FeatureIcon>
               <FeatureTitle>{feature.title}</FeatureTitle>
               <FeatureDescription>{feature.description}</FeatureDescription>
             </FeatureCard>
