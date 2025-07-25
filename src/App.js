@@ -9,6 +9,7 @@ import DashboardPage from './pages/DashboardPage';
 import CreateCompanyPage from './pages/CreateCompanyPage';
 import UploadKnowledgeBasePage from './pages/UploadKnowledgeBasePage';
 import AboutUsPage from './pages/AboutUsPage';
+import CompanyChatsPage from './pages/CompanyChatsPage';
 import authService from './api/AuthService';
 
 function App() {
@@ -33,6 +34,7 @@ function App() {
         <Route path="/create-company" element={<RequireAuth><CreateCompanyPage /></RequireAuth>} />
         <Route path="/upload-knowledge-base/:companyId" element={<UploadKnowledgeBasePage />} />
         <Route path="/about-us" element={<AboutUsPage />} />
+        <Route path="/company-chats/:companyId" element={<CompanyChatsPage />} />
       </Routes>
     </BrowserRouter>
   );

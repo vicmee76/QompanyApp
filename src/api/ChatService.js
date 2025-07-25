@@ -4,6 +4,8 @@ class ChatService {
   constructor() {
     this.baseUrl = process.env.REACT_APP_QOMPANY_API_BASE_URL;
     this.createChatPath = process.env.REACT_APP_QOMPANY_API_CREATE_CHAT_PATH;
+    this.countChatsByCompanyIdPath = process.env.REACT_APP_QOMPANY_API_COUNT_CHATS_BY_COMPANY_ID_PATH;
+    this.getCompanyChatsPath = process.env.REACT_APP_QOMPANY_API_GET_COMPANY_CHATS_PATH;
   }
 
   /**
@@ -46,6 +48,95 @@ class ChatService {
               code: 500,
               data: null
             }
+        };
+      }
+    } catch (error) {
+      clearTimeout(timeout);
+      return {
+        ok: false,
+        data: null,
+        message: error.message || 'Network or server error',
+      };
+    }
+  }
+
+  /**
+   * Count chats for a company by companyId
+   * @param {string} companyId
+   * @returns {Promise<{ok: boolean, data: any, message: string}>}
+   */
+  async countChatsByCompanyId(companyId) {
+    const url = `${this.baseUrl}${this.countChatsByCompanyIdPath}/${companyId}`;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    const token = await authService.getValidAccessToken();
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'accept': 'application/json',
+          ...(token ? { 'authorization': `Bearer ${token}` } : {})
+        },
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      const data = await response.json();
+      if (data) {
+        return {
+          ok: data.success === true,
+          data: data.data,
+          message: data.message || '',
+        };
+      } else {
+        return {
+          ok: false,
+          data: null,
+          message: 'Invalid response format',
+        };
+      }
+    } catch (error) {
+      clearTimeout(timeout);
+      return {
+        ok: false,
+        data: null,
+        message: error.message || 'Network or server error',
+      };
+    }
+  }
+
+  /**
+   * Get all chats for a company by companyId
+   * @param {string} companyId
+   * @returns {Promise<{ok: boolean, data: any, message: string}>}
+   */
+  async getCompanyChats(companyId) {
+    const url = `${this.baseUrl}${this.getCompanyChatsPath}/${companyId}`;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    const token = await authService.getValidAccessToken();
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'accept': 'application/json',
+          ...(token ? { 'authorization': `Bearer ${token}` } : {})
+        },
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      const data = await response.json();
+      if (data) {
+        return {
+          ok: data.success === true,
+          data: data.data,
+          message: data.message || '',
+        };
+      } else {
+        return {
+          ok: false,
+          data: null,
+          message: 'Invalid response format',
         };
       }
     } catch (error) {

@@ -6,6 +6,7 @@ import Footer from '../components/layout/Footer';
 import { useNavigate } from 'react-router-dom';
 import companyService from '../api/CompanyService';
 import { FaComments } from 'react-icons/fa';
+import chatService from '../api/ChatService';
 // Simple icon components for meta row
 const GlobeIcon = () => <span role="img" aria-label="globe">🌍</span>;
 const UserIcon = () => <span role="img" aria-label="user">👤</span>;
@@ -43,18 +44,35 @@ const WebsiteLink = styled.a`
 `;
 
 // Dynamic border color: gray if docPaths is null, green if not
-const getBorderColor = (docPaths) => (docPaths == null ? '#D1D5DB' : '#10B981');
+const getBorderColor = (docPaths) => (docPaths == null ? '#D1D5DB' : 'rgb(8, 129, 255);');
 
 const CompanyCard = styled.div`
   border-radius: 12px;
-  border: 2px solid ${({ docPaths }) => getBorderColor(docPaths)};
+  border: 1px solid ${({ docPaths }) => getBorderColor(docPaths)};
   background: #FFFFFF;
   padding: 16px;
   margin-bottom: 16px;
   transition: box-shadow 0.2s, background 0.2s, border-color 0.2s;
+  position: relative;
   &:hover {
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     background: #F1F9FF;
+  }
+`;
+
+const ChatCount = styled.div`
+  background:rgb(159, 173, 195);
+  color: #fff;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 2px 10px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  cursor: pointer;
+  transition: background 0.2s;
+  &:hover {
+    background: #065f46;
+    text-decoration: underline;
   }
 `;
 
@@ -105,7 +123,7 @@ const DashboardContainer = styled.div`
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  
   max-width: 1440px;
   margin: 0 auto;
 `;
@@ -234,7 +252,7 @@ const DocIcon = () => (
 const ChangeDocButton = styled.button`
   margin-top: 6px;
   margin-left: 10px;
-  background: rgb(8, 129, 255);
+  background: rgb(159, 173, 195);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -253,7 +271,7 @@ const ChatIconButton = styled.a`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #047857;
+  background: rgb(20, 38, 69);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -265,7 +283,7 @@ const ChatIconButton = styled.a`
   position: relative;
   transition: background 0.2s;
   &:hover {
-    background: #047857;
+    background: rgb(8, 129, 255);
   }
   text-decoration: none;
 `;
@@ -274,7 +292,7 @@ const Tooltip = styled.div`
   visibility: hidden;
   opacity: 0;
   width: 400px;
-  background: #047857;
+  background: rgb(159, 173, 195);
   color: #fff;
   text-align: left;
   border-radius: 6px;
@@ -294,6 +312,18 @@ const Tooltip = styled.div`
   }
 `;
 
+const ChatActionsRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 8px;
+  }
+`;
+
 const DashboardPage = () => {
   const navigate = useNavigate();
   useEffect(() => {
@@ -307,6 +337,7 @@ const DashboardPage = () => {
   const [companies, setCompanies] = React.useState([]);
   const [loadingCompanies, setLoadingCompanies] = React.useState(true);
   const [companiesError, setCompaniesError] = React.useState('');
+  const [chatCounts, setChatCounts] = React.useState({});
 
   useEffect(() => {
     const fetchCompanies = async () => {
@@ -328,6 +359,28 @@ const DashboardPage = () => {
     };
     fetchCompanies();
   }, [user?.userId]);
+
+  // Fetch chat counts after companies are loaded
+  React.useEffect(() => {
+    if (!companies || companies.length === 0) return;
+    let isMounted = true;
+    const fetchCounts = async () => {
+      const counts = {};
+      await Promise.all(companies.map(async (company) => {
+        if (!company._id) return;
+        try {
+          const res = await chatService.countChatsByCompanyId(company._id);
+          
+          counts[company._id] = res.ok && typeof res.data.count === 'number' ? res.data.count.toString() : '-';
+        } catch {
+          counts[company._id] = '-';
+        }
+      }));
+      if (isMounted) setChatCounts(counts);
+    };
+    fetchCounts();
+    return () => { isMounted = false; };
+  }, [companies]);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -377,16 +430,21 @@ const DashboardPage = () => {
                       <div>
                         <CompanyName>{company.companyName || company.name || 'Unnamed Company'}</CompanyName>
                       </div>
-                      {company.chatUrl && typeof company.docPaths === 'string' && company.docPaths.trim() !== '' && (
-                        <ChatIconButton href={company.chatUrl} target="_blank" rel="noopener noreferrer">
-                          <FaComments />
-                          <Tooltip>
-                            Open a chat with your company AI assistant. Ask questions and get instant answers about this company.
-                            <br></br>
-                            You can add this on your website, so that your customers can chat with your AI assistant.
-                          </Tooltip>
-                        </ChatIconButton>
-                      )}
+                      <ChatActionsRow>
+                        <ChatCount onClick={() => navigate(`/company-chats/${company._id}`)}>
+                          {chatCounts[company._id] === undefined ? '...' : chatCounts[company._id]} Questions
+                        </ChatCount>
+                        {company.chatUrl && typeof company.docPaths === 'string' && company.docPaths.trim() !== '' && (
+                          <ChatIconButton href={company.chatUrl} target="_blank" rel="noopener noreferrer">
+                            <FaComments />
+                            <Tooltip>
+                              Open a chat with your company AI assistant. Ask questions and get instant answers about this company.
+                              <br></br>
+                              You can add this on your website, so that your customers can chat with your AI assistant.
+                            </Tooltip>
+                          </ChatIconButton>
+                        )}
+                      </ChatActionsRow>
                     </TitleRow>
                     
                     <MetaRow>
@@ -430,6 +488,7 @@ const DashboardPage = () => {
                       {/* Chat Icon Button (if doc and chatUrl exist) */}
                      
                     </ActionRow>
+                   
                   </CompanyCard>
                 ))
               )}
@@ -476,8 +535,14 @@ const DashboardPage = () => {
           </ContentCard>
         </ContentGrid>
       </MainContent>
+
+      <br></br>
+
       <Footer />
+     
     </DashboardContainer>
+
+    
   );
 };
 
