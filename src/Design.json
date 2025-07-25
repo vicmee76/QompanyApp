@@ -8,9 +8,9 @@
           "colors": [
             "#e2ebf8",
             "#e2ebf8",
+            "#e2ebf8",
             "white",
-            "white",
-            "white"
+            "#f8f2ff"
           ],
           "direction": "centered radial"
         },

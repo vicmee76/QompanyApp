@@ -188,26 +188,26 @@ const featureSVGs = [
   ),
 ];
 
-const features = [
-  {
+  const features = [
+    {
     title: "Company Knowledge Base",
     description: "Upload PDFs like your mission, services, and policies, or just add your website. We’ll extract, clean, and embed the content to power fast, AI-driven answers for your customers."
-  },
-  {
+    },
+    {
     title: "Q&A Logging and Analytics",
     description: "Every question and AI response is logged for analytics, customer support insights, and training refinements."
-  },
+    },
   
   {
     title: "Secure Cloud Storage Integration",
     description: "Files are securely stored in the cloud with encryption, access control, and saved metadata."
-  },
-  {
+    },
+    {
     title: "AI-Powered Assistant",
     description: "Creates a chatbot trained on your data—ready to answer questions via a public link or embed. Get a custom, branded chat page —fully responsive and mobile-ready"
   },
   
-];
+  ];
 
 const FeaturesSection = () => {
   return (

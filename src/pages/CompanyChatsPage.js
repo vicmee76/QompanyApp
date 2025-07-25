@@ -5,6 +5,7 @@ import companyService from '../api/CompanyService';
 import Header from '../components/layout/Header';
 import './CompanyChatsPage.css';
 import styled from 'styled-components';
+import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
 
 const PAGE_SIZE = 20;
 
@@ -22,6 +23,7 @@ const MainContent = styled.main`
   padding: 24px;
   width: 100%;
   margin: 0 auto;
+  background: #f8fafc;
 `;
 
 const WelcomeRow = styled.div`
@@ -233,6 +235,72 @@ const CARD_COLORS = [
   '#F6F8F0', // light green
 ];
 
+// Add styled components for filter bar
+const FilterBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+  align-items: center;
+  @media (max-width: 600px) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 10px;
+    justify-items: stretch;
+  }
+`;
+const FilterButton = styled.button`
+  padding: 7px 18px;
+  border-radius: 20px;
+  border: none;
+  background: ${({ active }) => (active ? '#0881ff' : '#f3f4f6')};
+  color: ${({ active }) => (active ? '#fff' : '#222')};
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+  &:hover {
+    background: #005ecb;
+    color: #fff;
+  }
+`;
+
+// Add styled component for filter card
+const FilterCard = styled.div`
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(8, 129, 255, 0.07);
+  padding: 24px 20px 18px 20px;
+  margin-bottom: 32px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+`;
+const FilterCardTitle = styled.div`
+  font-size: 16px;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 14px;
+`;
+
+const FilterCardTitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: 14px;
+`;
+const ArrowIcon = styled.span`
+  margin-left: 8px;
+  font-size: 16px;
+  transition: transform 0.2s;
+  display: flex;
+  align-items: center;
+  ${({ open }) => open ? 'transform: rotate(0deg);' : 'transform: rotate(-90deg);'}
+`;
+
 // Modal styles
 const ModalOverlay = styled.div`
   position: fixed;
@@ -291,10 +359,28 @@ const ModalLabel = styled.div`
   margin-bottom: 2px;
 `;
 const ModalValue = styled.div`
-  font-size: 14px;
+  font-size: 15px;
   color: #222;
   word-break: break-word;
   margin-bottom: 10px;
+  line-height: 2;
+`;
+
+// Add styled date input for custom range
+const DateInput = styled.input`
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #e5e7eb;
+  background: #f8fafc;
+  font-size: 14px;
+  color: #222;
+  outline: none;
+  margin: 0 4px;
+  transition: border 0.18s, box-shadow 0.18s;
+  &:focus {
+    border: 1.5px solid #0881ff;
+    box-shadow: 0 0 0 2px rgba(8, 129, 255, 0.08);
+  }
 `;
 
 // Chat card component
@@ -355,6 +441,21 @@ function formatTextToHtml(text) {
   return text.replace(/\n/g, '<br>');
 }
 
+const FILTERS = [
+  { label: 'All', value: 'all' },
+  { label: 'Last 5 mins', value: '5m' },
+  { label: 'Last 30 mins', value: '30m' },
+  { label: 'Last 1 hour', value: '1h' },
+  { label: 'Last 12 hours', value: '12h' },
+  { label: 'Last 1 day', value: '1d' },
+  { label: 'Last 4 days', value: '4d' },
+  { label: 'Last 1 week', value: '1w' },
+  { label: 'Last 1 month', value: '1mo' },
+  { label: 'Last 3 months', value: '3mo' },
+  { label: 'Last 6 months', value: '6mo' },
+  { label: 'Custom', value: 'custom' },
+];
+
 const CompanyChatsPage = () => {
   const { companyId } = useParams();
   const [loading, setLoading] = useState(true);
@@ -364,6 +465,10 @@ const CompanyChatsPage = () => {
   const [total, setTotal] = useState(0);
   const [companyName, setCompanyName] = useState('');
   const [modalChat, setModalChat] = useState(null);
+  const [selectedFilter, setSelectedFilter] = useState('');
+  // For custom date range (future use)
+  const [customRange, setCustomRange] = useState({ from: '', to: '' });
+  const [filterOpen, setFilterOpen] = useState(false);
 
   useEffect(() => {
     const fetchCompany = async () => {
@@ -383,12 +488,21 @@ const CompanyChatsPage = () => {
     fetchCompany();
   }, [companyId]);
 
+  // Fetch chats when companyId, page, selectedFilter, or customRange changes
   useEffect(() => {
     const fetchChats = async () => {
       setLoading(true);
       setError('');
+      let options = { page: page, limit: PAGE_SIZE };
+      if (selectedFilter) {
+        options.dateFilter = selectedFilter;
+        if (selectedFilter === 'custom') {
+          if (customRange.from) options.startDate = customRange.from;
+          if (customRange.to) options.endDate = customRange.to;
+        }
+      }
       try {
-        const res = await chatService.getCompanyChats(companyId, { page: page, limit: PAGE_SIZE });
+        const res = await chatService.getCompanyChats(companyId, options);
         if (res.ok) {
           setChats(res.data?.chats || res.data || []);
           setTotal(res.data?.total || res.data?.count || (res.data?.chats ? res.data.chats.length : (res.data?.length || 0)));
@@ -402,19 +516,76 @@ const CompanyChatsPage = () => {
       }
     };
     if (companyId) fetchChats();
-  }, [companyId, page]);
+  }, [companyId, page, selectedFilter, customRange]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const handlePrev = () => setPage((p) => Math.max(1, p - 1));
   const handleNext = () => setPage((p) => (p < totalPages ? p + 1 : p));
 
+  // When filter changes, reset to page 1
+  const handleFilterChange = (value) => {
+    setSelectedFilter(value);
+    setPage(1);
+  };
+
   return (
     <DashboardContainer>
       <Header />
       <MainContent>
         <HeadingSection companyName={companyName} />
+        <FilterCard>
+          <FilterCardTitleRow onClick={() => setFilterOpen(o => !o)}>
+            <FilterCardTitle style={{ marginBottom: 0 }}>Filter Options</FilterCardTitle>
+            <ArrowIcon open={filterOpen}>
+              {filterOpen ? <FaChevronDown /> : <FaChevronUp />}
+            </ArrowIcon>
+          </FilterCardTitleRow>
+          <br></br>
+          {filterOpen && (
+            <FilterBar>
+              {FILTERS.map(f => (
+                <FilterButton
+                  key={f.value}
+                  active={selectedFilter === f.value}
+                  onClick={() => handleFilterChange(f.value)}
+                >
+                  {f.label}
+                </FilterButton>
+              ))}
+              {/* For custom range, show date pickers if selected */}
+              {selectedFilter === 'custom' && (
+                <>
+                  <DateInput
+                    type="date"
+                    value={customRange.from}
+                    onChange={e => setCustomRange(r => ({ ...r, from: e.target.value }))}
+                    style={{ marginLeft: 12, marginRight: 6 }}
+                  />
+                  <span style={{ fontWeight: 500, color: '#222' }}>to</span>
+                  <DateInput
+                    type="date"
+                    value={customRange.to}
+                    onChange={e => setCustomRange(r => ({ ...r, to: e.target.value }))}
+                    style={{ marginLeft: 6 }}
+                  />
+                </>
+              )}
+            </FilterBar>
+          )}
+        </FilterCard>
         <div className="container" style={{  margin: '0 auto', padding: 24 }}>
+          <div style={{
+            fontSize: 16,
+            fontWeight: 600,
+            color: 'rgb(50, 51, 52)',
+            marginBottom: 12,
+            textAlign: 'right',
+            letterSpacing: 0.2,
+          }}>
+            Total Chats: {total}
+          </div>
+          <br></br>
           {loading && <div>Loading chats...</div>}
           {error && <div style={{ color: 'red', marginBottom: 16 }}>{error}</div>}
           {!loading && !error && <ChatsCardGrid chats={chats} onCardClick={setModalChat} />}

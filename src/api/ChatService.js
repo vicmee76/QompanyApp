@@ -105,13 +105,26 @@ class ChatService {
     }
   }
 
+
+
+  
   /**
-   * Get all chats for a company by companyId
+   * Get all chats for a company by companyId, with pagination (page/limit)
    * @param {string} companyId
+   * @param {Object} options - { page, limit }
    * @returns {Promise<{ok: boolean, data: any, message: string}>}
    */
-  async getCompanyChats(companyId) {
-    const url = `${this.baseUrl}${this.getCompanyChatsPath}/${companyId}`;
+  async getCompanyChats(companyId, options = {}) {
+    const { page = 1, limit = 20, dateFilter, startDate, endDate } = options;
+    let url = `${this.baseUrl}${this.getCompanyChatsPath}/${companyId}?page=${page}&limit=${limit}`;
+    if (dateFilter) {
+      url += `&dateFilter=${encodeURIComponent(dateFilter)}`;
+      if (dateFilter === 'custom') {
+        if (startDate) url += `&startDate=${encodeURIComponent(startDate)}`;
+        if (endDate) url += `&endDate=${encodeURIComponent(endDate)}`;
+      }
+    }
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
     const token = await authService.getValidAccessToken();

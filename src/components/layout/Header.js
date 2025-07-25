@@ -45,6 +45,7 @@ const NavLink = styled.a`
   text-transform: none;
   color: #333;
   transition: all 0.3s ease;
+  font-weight: 600;
   
   &:hover {
     color: #007AFF;
@@ -140,17 +141,12 @@ const Header = () => {
 
         {!isAuthenticated ? (
           <Nav style={{ gap: '50px' }}>
-            <NavLink href="#features">Features</NavLink>
-            <NavLink href="#pricing">Pricing</NavLink>
-            <NavLink href="#about">About</NavLink>
-            <NavLink href="#contact">Contact</NavLink>
+            <NavLink href="/chat">Ask Qompany</NavLink>
           </Nav>
         ) : (
           <Nav style={{ gap: '50px' }}>
             <NavLink href="/dashboard">Dashboard</NavLink>
             <NavLink href="#pricing">Analytics</NavLink>
-            <NavLink href="#about">Settings</NavLink>
-            <NavLink href="#contact">Help</NavLink>
           </Nav>
         )}
 
