@@ -1,21 +1,397 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import chatService from '../api/ChatService';
+import companyService from '../api/CompanyService';
+import Header from '../components/layout/Header';
+import './CompanyChatsPage.css';
+import styled from 'styled-components';
+
+const PAGE_SIZE = 20;
+
+// Styled components (copied from DashboardPage for consistency)
+const DashboardContainer = styled.div`
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1440px;
+  margin: 0 auto;
+`;
+
+const MainContent = styled.main`
+  flex: 1;
+  padding: 24px;
+  width: 100%;
+  margin: 0 auto;
+`;
+
+const WelcomeRow = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+`;
+
+const WelcomeSection = styled.div`
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+    padding: 20px 8px;
+  }
+`;
+
+const WelcomeText = styled.div`
+  flex: 1;
+`;
+
+const WelcomeTitle = styled.h2`
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 8px;
+`;
+
+const WelcomeSubtitle = styled.p`
+  font-size: 16px;
+  color: #6b7280;
+  margin-bottom: 0;
+`;
+
+const CardGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 24px;
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+`;
+
+const CardEmpty = styled.div`
+  grid-column: 1/-1;
+  text-align: center;
+  color: #888;
+  font-size: 17px;
+  padding: 32px;
+  background: #f8fafc;
+  border-radius: 20px;
+`;
+
+const ChatCardWrapper = styled.div`
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid rgb(141, 195, 253);
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  font-family: 'Satoshi', sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  justify-content: space-between;
+  &:hover {
+    cursor: pointer;
+    box-shadow: 0 8px 32px rgba(8, 129, 255, 0.18), 0 2px 12px rgba(0,0,0,0.07);
+    transform: translateY(-8px) scale(1.035);
+  }
+`;
+
+const CardCategory = styled.div`
+  font-size: 12px;
+  font-weight: 600;
+  color: #0881ff;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 10px;
+`;
+const CardTitle = styled.div`
+  font-size: 14px;
+  color: #222;
+`;
+
+const CardFooter = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
+const CardFooterLabel = styled.div`
+  font-size: 12px;
+  opacity: 0.7;
+`;
+const CardFooterValue = styled.div`
+  font-size: 14px;
+`;
+const CardButton = styled.button`
+  background-color:rgb(20, 38, 69);;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  cursor: pointer;
+`;
+
+const PaginationRow = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 32px;
+  gap: 12px;
+`;
+const PaginationButton = styled.button`
+  padding: 8px 24px;
+  border-radius: 24px;
+  border: none;
+  background: #0881ff;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 2px 8px rgba(8, 129, 255, 0.08);
+  transition: background 0.2s, box-shadow 0.2s, color 0.2s;
+  margin: 0 4px;
+  outline: none;
+  &:hover:not(:disabled) {
+    background: #005ecb;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(8, 129, 255, 0.15);
+    cursor: pointer;
+  }
+  &:disabled {
+    background: #e5e7eb;
+    color: #aaa;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+`;
+
+const BreadcrumbsWrapper = styled.nav`
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+`;
+const CrumbLink = styled(Link)`
+  color: #2563eb;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+`;
+const CrumbSeparator = styled.span`
+  margin: 0 4px;
+  color: #9ca3af;
+`;
+const CrumbCurrent = styled.span`
+  color: #111827;
+  font-weight: 500;
+`;
+
+const Breadcrumbs = () => (
+  <BreadcrumbsWrapper aria-label="breadcrumb">
+    <CrumbLink to="/">Home</CrumbLink>
+    <CrumbSeparator>&gt;</CrumbSeparator>
+    <CrumbLink to="/dashboard">Dashboard</CrumbLink>
+    <CrumbSeparator>&gt;</CrumbSeparator>
+    <CrumbCurrent>Company Questions</CrumbCurrent>
+  </BreadcrumbsWrapper>
+);
+
+// Heading section component
+const HeadingSection = ({ companyName }) => (
+  <WelcomeRow>
+    <WelcomeSection>
+      <WelcomeText>
+        <WelcomeTitle>{companyName ? `${companyName} Questions` : 'Loading...'}</WelcomeTitle>
+        <WelcomeSubtitle>See what users are asking about your company. Questions are ordered by latest.</WelcomeSubtitle>
+      </WelcomeText>
+      <Breadcrumbs />
+    </WelcomeSection>
+  </WelcomeRow>
+);
+
+// Add color palette for card backgrounds
+const CARD_COLORS = [
+  '#F8FAFC', // light blue-gray
+  '#FDF6F0', // light orange
+  '#F0F7FD', // light blue
+  '#F6F8F0', // light green
+];
+
+// Modal styles
+const ModalOverlay = styled.div`
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.25);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+const ModalContent = styled.div`
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(8, 129, 255, 0.18), 0 2px 12px rgba(0,0,0,0.07);
+  padding: 36px 32px 28px 32px;
+  min-width: 320px;
+  width: 70%;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: 70% 30%;
+  gap: 40px;
+  @media (max-width: 600px) {
+    width: 98vw;
+    min-width: 0;
+    padding: 20px 8px 16px 8px;
+    display: block;
+    grid-template-columns: none;
+    gap: 0;
+  }
+`;
+const ModalClose = styled.button`
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: #888;
+  cursor: pointer;
+  &:hover { color: #111; }
+`;
+const ModalTitle = styled.h3`
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 18px;
+`;
+const ModalField = styled.div`
+  margin-bottom: 12px;
+`;
+const ModalLabel = styled.div`
+  font-size: 14px;
+  color: #2563eb;
+  margin-bottom: 2px;
+`;
+const ModalValue = styled.div`
+  font-size: 14px;
+  color: #222;
+  word-break: break-word;
+  margin-bottom: 10px;
+`;
+
+// Chat card component
+const ChatCard = ({ chat, idx, onClick }) => {
+  let responseTime = null;
+  if (chat.sentAt && chat.receivedAt) {
+    const sent = new Date(chat.sentAt).getTime();
+    const received = new Date(chat.receivedAt).getTime();
+    const diffMs = received - sent;
+    if (!isNaN(diffMs) && diffMs >= 0) {
+      responseTime = diffMs < 1000
+        ? `${diffMs} ms`
+        : `${(diffMs / 1000).toFixed(2)} s`;
+    }
+  }
+  const bgColor = CARD_COLORS[idx % CARD_COLORS.length];
+  return (
+    <ChatCardWrapper style={{ background: bgColor }} onClick={() => onClick(chat)}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+        <CardCategory>QUESTION</CardCategory>
+        {responseTime && (
+          <div style={{ fontSize: '12px', color: '#0881ff', minWidth: 80, textAlign: 'right' }}>
+            {responseTime}
+          </div>
+        )}
+      </div>
+      <CardTitle>{chat.chatMessage}</CardTitle>
+      <CardFooter>
+        <div>
+          <CardFooterLabel>Time</CardFooterLabel>
+          <CardFooterValue>{chat.createdAt ? new Date(chat.createdAt).toLocaleString() : 'N/A'}</CardFooterValue>
+        </div>
+        <CardButton title="View details" tabIndex={-1} type="button">
+          <svg width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+            <path d="M7.5 5l5 5-5 5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </CardButton>
+      </CardFooter>
+    </ChatCardWrapper>
+  );
+};
+
+// Card grid component
+const ChatsCardGrid = ({ chats, onCardClick }) => (
+  <CardGrid>
+    {chats.length === 0 ? (
+      <CardEmpty>No questions found for this company.</CardEmpty>
+    ) : (
+      chats.map((chat, idx) => <ChatCard key={chat._id || idx} chat={chat} idx={idx} onClick={onCardClick} />)
+    )}
+  </CardGrid>
+);
+
+// Helper to format text as HTML (basic)
+function formatTextToHtml(text) {
+  if (!text) return '';
+  // Simple formatting: convert line breaks to <br>
+  return text.replace(/\n/g, '<br>');
+}
 
 const CompanyChatsPage = () => {
   const { companyId } = useParams();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [chats, setChats] = useState([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [companyName, setCompanyName] = useState('');
+  const [modalChat, setModalChat] = useState(null);
+
+  useEffect(() => {
+    const fetchCompany = async () => {
+      if (!companyId) return;
+      try {
+        const res = await companyService.getCompanyById(companyId);
+        if (res.ok) {
+          setCompanyName(res.data.companyName);
+        }
+         else {
+          setCompanyName('Company');
+        }
+      } catch {
+        setCompanyName('Company');
+      }
+    };
+    fetchCompany();
+  }, [companyId]);
 
   useEffect(() => {
     const fetchChats = async () => {
       setLoading(true);
       setError('');
       try {
-        const res = await chatService.getCompanyChats(companyId);
+        const res = await chatService.getCompanyChats(companyId, { page: page, limit: PAGE_SIZE });
         if (res.ok) {
-          setChats(res.data || []);
+          setChats(res.data?.chats || res.data || []);
+          setTotal(res.data?.total || res.data?.count || (res.data?.chats ? res.data.chats.length : (res.data?.length || 0)));
         } else {
           setError(res.message || 'Failed to fetch chats.');
         }
@@ -26,30 +402,105 @@ const CompanyChatsPage = () => {
       }
     };
     if (companyId) fetchChats();
-  }, [companyId]);
+  }, [companyId, page]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  const handlePrev = () => setPage((p) => Math.max(1, p - 1));
+  const handleNext = () => setPage((p) => (p < totalPages ? p + 1 : p));
 
   return (
-    <div style={{ maxWidth: 700, margin: '40px auto', padding: 24 }}>
-      <h2 style={{ fontSize: 28, fontWeight: 700, marginBottom: 16 }}>Company Chats</h2>
-      {loading && <div>Loading chats...</div>}
-      {error && <div style={{ color: 'red', marginBottom: 16 }}>{error}</div>}
-      {!loading && !error && (
-        <ul style={{ listStyle: 'none', padding: 0 }}>
-          {chats.length === 0 ? (
-            <li>No chats found for this company.</li>
-          ) : (
-            chats.map((chat, idx) => (
-              <li key={chat._id || idx} style={{ background: '#f3f4f6', borderRadius: 8, marginBottom: 14, padding: 16 }}>
-                <div style={{ fontWeight: 600, marginBottom: 6 }}>User: {chat.userId || 'N/A'}</div>
-                <div style={{ color: '#374151', marginBottom: 4 }}>Message: {chat.chatMessage}</div>
-                <div style={{ fontSize: 13, color: '#6b7280' }}>Time: {chat.createdAt ? new Date(chat.createdAt).toLocaleString() : 'N/A'}</div>
-              </li>
-            ))
-          )}
-        </ul>
+    <DashboardContainer>
+      <Header />
+      <MainContent>
+        <HeadingSection companyName={companyName} />
+        <div className="container" style={{  margin: '0 auto', padding: 24 }}>
+          {loading && <div>Loading chats...</div>}
+          {error && <div style={{ color: 'red', marginBottom: 16 }}>{error}</div>}
+          {!loading && !error && <ChatsCardGrid chats={chats} onCardClick={setModalChat} />}
+          <PaginationRow>
+            <PaginationButton onClick={handlePrev} disabled={page === 1}>Previous</PaginationButton>
+            <span style={{ fontSize: 15, fontWeight: 500 }}>Page {page} of {totalPages}</span>
+            <PaginationButton onClick={handleNext} disabled={page === totalPages || chats.length < PAGE_SIZE}>Next</PaginationButton>
+          </PaginationRow>
+        </div>
+      </MainContent>
+      {modalChat && (
+        <ModalOverlay onClick={() => setModalChat(null)}>
+          <ModalContent onClick={e => e.stopPropagation()}>
+            <div style={{ gridColumn: '1/2' }}>
+              <ModalTitle>Chat Details</ModalTitle>
+              <ModalField>
+                <ModalLabel>Question</ModalLabel>
+                <ModalValue>{modalChat.chatMessage}</ModalValue>
+              </ModalField>
+              {modalChat.response && (
+                <ModalField>
+                  <ModalLabel>Response</ModalLabel>
+                  <ModalValue as="div" style={{ padding: 0 }}>
+                    <span
+                      style={{ display: 'block', fontSize: 14, color: '#222' }}
+                      dangerouslySetInnerHTML={{ __html: formatTextToHtml(modalChat.response) }}
+                    />
+                  </ModalValue>
+                </ModalField>
+              )}
+            </div>
+            <div className="modal-meta-col">
+              <ModalTitle style={{ fontSize: 14, color: 'rgb(50, 51, 52)' }}> Logs</ModalTitle>
+              <ModalField>
+                <ModalLabel>Sent At</ModalLabel>
+                <ModalValue>{modalChat.sentAt ? new Date(modalChat.sentAt).toLocaleString() : 'N/A'}</ModalValue>
+              </ModalField>
+              <ModalField>
+                <ModalLabel>Received At</ModalLabel>
+                <ModalValue>{modalChat.receivedAt ? new Date(modalChat.receivedAt).toLocaleString() : 'N/A'}</ModalValue>
+              </ModalField>
+              <ModalField>
+                <ModalLabel>Response Time</ModalLabel>
+                <ModalValue>{modalChat.sentAt && modalChat.receivedAt ? ((new Date(modalChat.receivedAt) - new Date(modalChat.sentAt)) < 1000 ? `${new Date(modalChat.receivedAt) - new Date(modalChat.sentAt)} ms` : `${((new Date(modalChat.receivedAt) - new Date(modalChat.sentAt))/1000).toFixed(2)} s`) : 'N/A'}</ModalValue>
+              </ModalField>
+              <ModalField>
+                <ModalLabel>Session ID</ModalLabel>
+                <ModalValue>{modalChat.sessionId || 'N/A'}</ModalValue>
+              </ModalField>
+              <ModalField>
+                <ModalLabel>Chat ID</ModalLabel>
+                <ModalValue>{modalChat._id || 'N/A'}</ModalValue>
+              </ModalField>
+            </div>
+            <ModalClose onClick={() => setModalChat(null)} title="Close">&times;</ModalClose>
+          </ModalContent>
+        </ModalOverlay>
       )}
-    </div>
+    </DashboardContainer>
   );
 };
 
 export default CompanyChatsPage; 
+
+// Responsive style for the right column in the modal
+const modalMetaColStyle = `
+  .modal-meta-col {
+    grid-column: 2/3;
+    align-self: flex-start;
+    padding-left: 24px;
+    border-left: 1.5px solid #f0f0f0;
+  }
+  @media (max-width: 600px) {
+    .modal-meta-col {
+      grid-column: auto;
+      padding-left: 0;
+      border-left: none;
+      margin-top: 24px;
+    }
+  }
+`;
+
+// Inject the style into the document
+if (typeof document !== 'undefined' && !document.getElementById('modal-meta-col-style')) {
+  const style = document.createElement('style');
+  style.id = 'modal-meta-col-style';
+  style.innerHTML = modalMetaColStyle;
+  document.head.appendChild(style);
+} 
