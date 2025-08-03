@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { useParams, useNavigate } from 'react-router-dom';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
 import Snackbar from '../components/ui/Snackbar';
 import companyService from '../api/CompanyService';
+import authService from '../api/AuthService';
+import UserPageLayout from '../components/layout/UserPageLayout';
 // Remove SVG imports and define inline icon components
 const PlusCircleIcon = (props) => (
   <svg viewBox="0 0 24 24" fill="none" width={props.size || 24} height={props.size || 24} {...props}>
@@ -26,25 +26,16 @@ const TrashIcon = (props) => (
   </svg>
 );
 
-const Container = styled.div`
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: #fff;
-`;
-
-const MainContent = styled.main`
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 24px;
-`;
-
-const FormCard = styled.div`
-  max-width: 500px;
-  width: 100%;
+const ContentCard = styled.div`
+  background: white;
+  border-radius: 12px;
   padding: 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
+  max-width: 600px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
 `;
 
 const FormTitle = styled.h1`
@@ -166,6 +157,35 @@ const RemoveButton = styled.button`
   }
 `;
 
+// Custom wide container for Upload Knowledge Base page
+const UploadKBContainer = styled.div`
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 24px;
+  
+  @media (max-width: 640px) {
+    padding: 0 16px;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 0 20px;
+  }
+`;
+
+// Custom Upload KB Layout that bypasses Container width constraint
+const UploadKBLayout = styled.div`
+  padding-top: 80px;
+  min-height: 100vh;
+  background: #f8f9fa;
+  width: 100%;
+  margin-left: ${props => props.isAdmin ? '130px' : '0'};
+  transition: margin-left 0.3s ease;
+  
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
+`;
+
 
 const UploadKnowledgeBasePage = () => {
   const { companyId } = useParams();
@@ -215,78 +235,76 @@ const UploadKnowledgeBasePage = () => {
   };
 
   return (
-    <Container>
-      <Header />
-      <MainContent>
-        <FormCard as={FileUploadCard}>
+    <UploadKBLayout isAdmin={authService.getUserRole() === 'admin'}>
+      <UploadKBContainer>
+        <ContentCard>
           <FormTitle>Upload Company Knowledge Base</FormTitle>
-          <FormSubtitle as="div">
-            <ul>
-              <li>Upload your company’s knowledge base documents (PDF, DOC, or DOCX).</li>
-              <li>This helps our system understand your business and provide smarter answers.</li>
-              <li>The more relevant information you provide, the more value you’ll get from our platform.</li>
-            </ul>
-          </FormSubtitle>
-          <br></br>
-          <Snackbar
-            isVisible={!!error}
-            message={error}
-            type="error"
-            onClose={() => setError('')}
-          />
-          <Snackbar
-            isVisible={!!success}
-            message="Document uploaded successfully! Redirecting..."
-            type="success"
-            onClose={() => setSuccess(false)}
-          />
-          <Form onSubmit={handleSubmit} style={{ gap: 0 }}>
-            <Dropzone
-              onClick={() => !loading && document.getElementById('file-upload-input').click()}
-              onDrop={e => {
-                e.preventDefault();
-                if (loading) return;
-                const dropped = e.dataTransfer.files[0];
-                if (dropped) handleFileChange({ target: { files: [dropped] } });
-              }}
-              onDragOver={e => e.preventDefault()}
-              style={{ marginBottom: file ? 0 : 24 }}
-            >
-              <PlusCircleIcon style={{ fontSize: 24, color: '#999', marginBottom: 8 }} />
-              <div>Drag & drop or click to choose files</div>
-              <div style={{ color: '#bbb', fontSize: 13, marginTop: 4 }}>Max file size: 7 MB</div>
-              <input
-                id="file-upload-input"
-                type="file"
-                accept=".pdf,application/pdf"
-                style={{ display: 'none' }}
-                onChange={handleFileChange}
-                disabled={loading}
-              />
-            </Dropzone>
-            {file && (
-              <>
-                <UploadedFileItem>
-                  <FileInfo>
-                    <AttachmentIcon style={{ color: '#FF5722', fontSize: 20 }} />
-                    <FileName>{file.name}</FileName>
-                    <FileMeta>{file.type.replace('application/', '.')}</FileMeta>
-                    <FileMeta>{(file.size / 1024 / 1024).toFixed(2)} MB</FileMeta>
-                  </FileInfo>
-                  <RemoveButton type="button" onClick={() => setFile(null)} title="Remove file">
-                    <TrashIcon style={{ fontSize: 18 }} />
-                  </RemoveButton>
-                </UploadedFileItem>
-              </>
-            )}
-            <PrimaryButton type="submit" disabled={loading || !file} style={{ marginTop: 24 }}>
-              {loading ? 'Uploading...' : 'Upload'}
-            </PrimaryButton>
-          </Form>
-        </FormCard>
-      </MainContent>
-      <Footer />
-    </Container>
+            <FormSubtitle as="div">
+              <ul>
+                <li>Upload your company's knowledge base documents (PDF, DOC, or DOCX).</li>
+                <li>This helps our system understand your business and provide smarter answers.</li>
+                <li>The more relevant information you provide, the more value you'll get from our platform.</li>
+              </ul>
+            </FormSubtitle>
+            <br></br>
+            <Snackbar
+              isVisible={!!error}
+              message={error}
+              type="error"
+              onClose={() => setError('')}
+            />
+            <Snackbar
+              isVisible={!!success}
+              message="Document uploaded successfully! Redirecting..."
+              type="success"
+              onClose={() => setSuccess(false)}
+            />
+            <Form onSubmit={handleSubmit} style={{ gap: 0 }}>
+              <Dropzone
+                onClick={() => !loading && document.getElementById('file-upload-input').click()}
+                onDrop={e => {
+                  e.preventDefault();
+                  if (loading) return;
+                  const dropped = e.dataTransfer.files[0];
+                  if (dropped) handleFileChange({ target: { files: [dropped] } });
+                }}
+                onDragOver={e => e.preventDefault()}
+                style={{ marginBottom: file ? 0 : 24 }}
+              >
+                <PlusCircleIcon style={{ fontSize: 24, color: '#999', marginBottom: 8 }} />
+                <div>Drag & drop or click to choose files</div>
+                <div style={{ color: '#bbb', fontSize: 13, marginTop: 4 }}>Max file size: 7 MB</div>
+                <input
+                  id="file-upload-input"
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  style={{ display: 'none' }}
+                  onChange={handleFileChange}
+                  disabled={loading}
+                />
+              </Dropzone>
+              {file && (
+                <>
+                  <UploadedFileItem>
+                    <FileInfo>
+                      <AttachmentIcon style={{ color: '#FF5722', fontSize: 20 }} />
+                      <FileName>{file.name}</FileName>
+                      <FileMeta>{file.type.replace('application/', '.')}</FileMeta>
+                      <FileMeta>{(file.size / 1024 / 1024).toFixed(2)} MB</FileMeta>
+                    </FileInfo>
+                    <RemoveButton type="button" onClick={() => setFile(null)} title="Remove file">
+                      <TrashIcon style={{ fontSize: 18 }} />
+                    </RemoveButton>
+                  </UploadedFileItem>
+                </>
+              )}
+              <PrimaryButton type="submit" disabled={loading || !file} style={{ marginTop: 24 }}>
+                {loading ? 'Uploading...' : 'Upload'}
+              </PrimaryButton>
+            </Form>
+          </ContentCard>
+      </UploadKBContainer>
+    </UploadKBLayout>
   );
 };
 

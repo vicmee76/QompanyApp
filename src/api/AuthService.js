@@ -16,6 +16,9 @@ class AuthService {
     localStorage.setItem(this.userKey, JSON.stringify(userData));
     
     console.log('AuthService: Authentication data stored');
+    
+    // Dispatch custom event to notify components of auth state change
+    window.dispatchEvent(new Event('authStateChanged'));
   }
 
   // Get access token
@@ -100,6 +103,9 @@ class AuthService {
     localStorage.removeItem(this.refreshTokenKey);
     localStorage.removeItem(this.userKey);
     console.log('AuthService: User logged out');
+    
+    // Dispatch custom event to notify components of auth state change
+    window.dispatchEvent(new Event('authStateChanged'));
   }
 
   // Get user display name

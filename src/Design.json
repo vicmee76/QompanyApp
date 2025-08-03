@@ -116,7 +116,7 @@
         "large": "32px"
       },
       "layout": {
-        "containerMaxWidth": "1280px",
+        "containerMaxWidth": "1500px",
         "breakpoints": {
           "mobile": "640px",
           "tablet": "768px",

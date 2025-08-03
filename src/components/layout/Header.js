@@ -2,6 +2,7 @@ import styled from 'styled-components';
 import { components } from '../../config/designSystem';
 import Button from '../ui/Button';
 import Logo from '../ui/Logo';
+import SideNavigation from './SideNavigation';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../api/AuthService';
@@ -23,8 +24,8 @@ const HeaderContainer = styled.header`
 const HeaderContent = styled.div`
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  padding: 0 24px;
+  justify-content: space-between;
+  padding: 0 34px;
   max-width: 100%;
   margin: 0 auto;
   width: 100%;
@@ -86,6 +87,7 @@ const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userDisplayName, setUserDisplayName] = useState('');
+  const [userRole, setUserRole] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -100,22 +102,34 @@ const Header = () => {
       setIsAuthenticated(authenticated);
       if (authenticated) {
         setUserDisplayName(authService.getUserDisplayName());
+        setUserRole(authService.getUserRole());
+      } else {
+        setUserDisplayName('');
+        setUserRole('');
       }
     };
 
+    // Initial check
     checkAuth();
     window.addEventListener('scroll', handleScroll);
 
-    // Listen for storage changes (when user logs in/out)
+    // Listen for storage changes (when user logs in/out from another tab)
     const handleStorageChange = () => {
       checkAuth();
     };
 
+    // Listen for custom auth change events
+    const handleAuthChange = () => {
+      checkAuth();
+    };
+
     window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('authStateChanged', handleAuthChange);
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('authStateChanged', handleAuthChange);
     };
   }, []);
 
@@ -131,37 +145,44 @@ const Header = () => {
     authService.logout();
     setIsAuthenticated(false);
     setUserDisplayName('');
+    setUserRole('');
+    // Dispatch custom event to notify other components
+    window.dispatchEvent(new Event('authStateChanged'));
     navigate('/');
   };
 
   return (
-    <HeaderContainer scrolled={scrolled}>
-      <HeaderContent>
-        <Logo />
+    <>
+      <HeaderContainer scrolled={scrolled}>
+        <HeaderContent>
+          <Logo />
 
-        {!isAuthenticated ? (
-          <Nav style={{ gap: '50px' }}>
-            <NavLink href="/chat">Ask Qompany</NavLink>
-          </Nav>
-        ) : (
-          <Nav style={{ gap: '50px' }}>
-            <NavLink href="/dashboard">Dashboard</NavLink>
-            <NavLink href="#pricing">Analytics</NavLink>
-          </Nav>
-        )}
+          {!isAuthenticated ? (
+            <Nav style={{ gap: '50px' }}>
+              <NavLink href="/chat">Ask Qompany</NavLink>
+            </Nav>
+          ) : (
+            <Nav style={{ gap: '50px' }}>
+              <NavLink href="/dashboard">Dashboard</NavLink>
+              <NavLink href="#pricing">Analytics</NavLink>
+            </Nav>
+          )}
 
-        {isAuthenticated ? (
-          <UserInfo>
-            <LogoutButton  variant="default" onClick={handleLogout}>Logout</LogoutButton>
-          </UserInfo>
-        ) : (
-          <AuthButtons>
-            <Button variant="secondary" onClick={handleSignIn}>Sign In</Button>
-            <Button onClick={handleGetStarted} style={{ background: 'rgb(8 129 255)', color: 'white' }}>Get Started</Button>
-          </AuthButtons>
-        )}
-      </HeaderContent>
-    </HeaderContainer>
+          {isAuthenticated ? (
+            <UserInfo>
+              <LogoutButton  variant="default" onClick={handleLogout}>Logout</LogoutButton>
+            </UserInfo>
+          ) : (
+            <AuthButtons>
+              <Button variant="secondary" onClick={handleSignIn}>Sign In</Button>
+              <Button onClick={handleGetStarted} style={{ background: 'rgb(8 129 255)', color: 'white' }}>Get Started</Button>
+            </AuthButtons>
+          )}
+        </HeaderContent>
+      </HeaderContainer>
+      
+      <SideNavigation isAdmin={userRole === 'admin'} />
+    </>
   );
 };
 

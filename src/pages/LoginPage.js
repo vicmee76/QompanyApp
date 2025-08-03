@@ -181,10 +181,11 @@ const LoginPage = () => {
     password: ''
   });
   const [errors, setErrors] = useState({});
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     document.title = 'Qompany - Sign in';
@@ -239,7 +240,8 @@ const LoginPage = () => {
           authService.setAuthData(data.data);
           
           setSuccess(true);
-          setTimeout(() => navigate('/dashboard'), 2000);
+          setSuccessMessage('Login successful! Redirecting to dashboard...');
+          setTimeout(() => navigate('/dashboard'));
         } else {
           setApiError(data.message || 'Login failed.');
         }
@@ -268,7 +270,7 @@ const LoginPage = () => {
           />
           <Snackbar
             isVisible={!!success}
-            message="Login successful! Redirecting to dashboard..."
+            message={successMessage}
             type="success"
             onClose={() => setSuccess(false)}
           />

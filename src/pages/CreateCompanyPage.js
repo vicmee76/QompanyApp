@@ -1,26 +1,39 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
 import authService from '../api/AuthService';
 import Snackbar from '../components/ui/Snackbar';
 import { useNavigate } from 'react-router-dom';
 import companyService from '../api/CompanyService';
 import 'react-country-state-city/dist/react-country-state-city.css';
+import UserPageLayout from '../components/layout/UserPageLayout';
 
-const Container = styled.div`
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: #fff;
+// Custom wide container for Create Company page
+const CreateCompanyContainer = styled.div`
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 24px;
+  
+  @media (max-width: 640px) {
+    padding: 0 16px;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 0 20px;
+  }
 `;
 
-const MainContent = styled.main`
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 24px;
+// Custom Create Company Layout that bypasses Container width constraint
+const CreateCompanyLayout = styled.div`
+  padding-top: 80px;
+  min-height: 100vh;
+  background: #f8f9fa;
+  width: 100%;
+  margin-left: ${props => props.isAdmin ? '130px' : '0'};
+  transition: margin-left 0.3s ease;
+  
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
 `;
 
 const Row = styled.div`
@@ -49,11 +62,16 @@ const CountryStateGroup = styled.div`
   gap: 4px;
 `;
 
-const FormCard = styled.div`
+const ContentCard = styled.div`
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
   max-width: 600px;
   width: 100%;
-  padding: 32px;
-  /* No border, no box-shadow, no background */
+  margin-left: auto;
+  margin-right: auto;
 `;
 
 const FormTitle = styled.h1`
@@ -195,10 +213,9 @@ const CreateCompanyPage = () => {
   };
 
   return (
-    <Container>
-      <Header />
-      <MainContent>
-        <FormCard>
+    <CreateCompanyLayout isAdmin={authService.getUserRole() === 'admin'}>
+      <CreateCompanyContainer>
+        <ContentCard>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
             <BackArrow onClick={() => navigate('/dashboard')} title="Back to dashboard">←</BackArrow>
             <FormTitle style={{ marginBottom: 0 }}>Create Company</FormTitle>
@@ -305,10 +322,9 @@ const CreateCompanyPage = () => {
               {loading ? 'Creating company...' : 'Create Company'}
             </PrimaryButton>
           </Form>
-        </FormCard>
-      </MainContent>
-      <Footer />
-    </Container>
+        </ContentCard>
+      </CreateCompanyContainer>
+    </CreateCompanyLayout>
   );
 };
 

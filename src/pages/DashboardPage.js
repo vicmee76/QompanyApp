@@ -1,12 +1,11 @@
 import React, { useEffect } from 'react';
 import styled from 'styled-components';
-import Header from '../components/layout/Header';
 import authService from '../api/AuthService';
-import Footer from '../components/layout/Footer';
 import { useNavigate } from 'react-router-dom';
 import companyService from '../api/CompanyService';
 import { FaComments } from 'react-icons/fa';
 import chatService from '../api/ChatService';
+import UserPageLayout from '../components/layout/UserPageLayout';
 // Simple icon components for meta row
 const GlobeIcon = () => <span role="img" aria-label="globe">🌍</span>;
 const UserIcon = () => <span role="img" aria-label="user">👤</span>;
@@ -119,34 +118,18 @@ const ActionRow = styled.div`
   }
 `;
 
-const DashboardContainer = styled.div`
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  
-  max-width: 1440px;
-  margin: 0 auto;
-`;
-
-const MainContent = styled.main`
-  flex: 1;
-  padding: 24px;
-  width: 100%;
-  margin: 0 auto;
-`;
-
 const WelcomeRow = styled.div`
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
+  margin-bottom: 24px;
 `;
 
 const WelcomeSection = styled.div`
   background: white;
   border-radius: 12px;
   padding: 32px;
-  margin-bottom: 24px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   flex: 1;
   display: flex;
@@ -205,7 +188,7 @@ const CreateCompanyButton = styled.button`
 
 const ContentGrid = styled.div`
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 3fr 1fr;
   gap: 24px;
   
   @media (max-width: 1024px) {
@@ -216,8 +199,9 @@ const ContentGrid = styled.div`
 const ContentCard = styled.div`
   background: white;
   border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
 `;
 
 const CardTitle = styled.h3`
@@ -324,6 +308,35 @@ const ChatActionsRow = styled.div`
   }
 `;
 
+// Custom wide container for Dashboard
+const DashboardContainer = styled.div`
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 24px;
+  
+  @media (max-width: 640px) {
+    padding: 0 16px;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 0 20px;
+  }
+`;
+
+// Custom Dashboard Layout that bypasses Container width constraint
+const DashboardLayout = styled.div`
+  padding-top: 30px;
+  min-height: 100vh;
+  background: #f8f9fa;
+  width: 100%;
+  margin-left: ${props => props.isAdmin ? '130px' : '0'};
+  transition: margin-left 0.3s ease;
+  
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
+`;
+
 const DashboardPage = () => {
   const navigate = useNavigate();
   useEffect(() => {
@@ -394,9 +407,8 @@ const DashboardPage = () => {
   };
 
   return (
-    <DashboardContainer>
-      <Header />
-      <MainContent>
+    <DashboardLayout isAdmin={userRole === 'admin'}>
+      <DashboardContainer>
         <WelcomeRow>
           <WelcomeSection>
             <WelcomeText>
@@ -412,7 +424,7 @@ const DashboardPage = () => {
             </CreateCompanyButton>
           </WelcomeSection>
         </WelcomeRow>
-        {/* ...rest of dashboard content... */}
+        
         <ContentGrid>
           <ContentCard>
             <CardTitle>My Companies</CardTitle>
@@ -534,15 +546,9 @@ const DashboardPage = () => {
             </div>
           </ContentCard>
         </ContentGrid>
-      </MainContent>
 
-      <br></br>
-
-      <Footer />
-     
-    </DashboardContainer>
-
-    
+      </DashboardContainer>
+    </DashboardLayout>
   );
 };
 

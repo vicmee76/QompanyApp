@@ -2,41 +2,53 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import chatService from '../api/ChatService';
 import companyService from '../api/CompanyService';
-import Header from '../components/layout/Header';
 import './CompanyChatsPage.css';
 import styled from 'styled-components';
 import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
+import authService from '../api/AuthService';
+
+// Custom wide container for Company Chats page
+const CompanyChatsContainer = styled.div`
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 24px;
+  
+  @media (max-width: 640px) {
+    padding: 0 16px;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 0 20px;
+  }
+`;
+
+// Custom Company Chats Layout that bypasses Container width constraint
+const CompanyChatsLayout = styled.div`
+  padding-top: 30px;
+  min-height: 100vh;
+  background: #f8f9fa;
+  width: 100%;
+  margin-left: ${props => props.isAdmin ? '130px' : '0'};
+  transition: margin-left 0.3s ease;
+  
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
+`;
 
 const PAGE_SIZE = 20;
-
-// Styled components (copied from DashboardPage for consistency)
-const DashboardContainer = styled.div`
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  max-width: 1440px;
-  margin: 0 auto;
-`;
-
-const MainContent = styled.main`
-  flex: 1;
-  padding: 24px;
-  width: 100%;
-  margin: 0 auto;
-  background: #f8fafc;
-`;
 
 const WelcomeRow = styled.div`
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  margin-bottom: 24px;
 `;
 
 const WelcomeSection = styled.div`
   background: white;
   border-radius: 12px;
   padding: 32px;
-  margin-bottom: 24px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   flex: 1;
   display: flex;
@@ -68,6 +80,8 @@ const WelcomeSubtitle = styled.p`
   color: #6b7280;
   margin-bottom: 0;
 `;
+
+
 
 const CardGrid = styled.div`
   display: grid;
@@ -530,72 +544,70 @@ const CompanyChatsPage = () => {
   };
 
   return (
-    <DashboardContainer>
-      <Header />
-      <MainContent>
+    <CompanyChatsLayout isAdmin={authService.getUserRole() === 'admin'}>
+      <CompanyChatsContainer>
         <HeadingSection companyName={companyName} />
         <FilterCard>
-          <FilterCardTitleRow onClick={() => setFilterOpen(o => !o)}>
-            <FilterCardTitle style={{ marginBottom: 0 }}>Filter Options</FilterCardTitle>
-            <ArrowIcon open={filterOpen}>
-              {filterOpen ? <FaChevronDown /> : <FaChevronUp />}
-            </ArrowIcon>
-          </FilterCardTitleRow>
-          <br></br>
-          {filterOpen && (
-            <FilterBar>
-              {FILTERS.map(f => (
-                <FilterButton
-                  key={f.value}
-                  active={selectedFilter === f.value}
-                  onClick={() => handleFilterChange(f.value)}
-                >
-                  {f.label}
-                </FilterButton>
-              ))}
-              {/* For custom range, show date pickers if selected */}
-              {selectedFilter === 'custom' && (
-                <>
-                  <DateInput
-                    type="date"
-                    value={customRange.from}
-                    onChange={e => setCustomRange(r => ({ ...r, from: e.target.value }))}
-                    style={{ marginLeft: 12, marginRight: 6 }}
-                  />
-                  <span style={{ fontWeight: 500, color: '#222' }}>to</span>
-                  <DateInput
-                    type="date"
-                    value={customRange.to}
-                    onChange={e => setCustomRange(r => ({ ...r, to: e.target.value }))}
-                    style={{ marginLeft: 6 }}
-                  />
-                </>
-              )}
-            </FilterBar>
+      <FilterCardTitleRow onClick={() => setFilterOpen(o => !o)}>
+        <FilterCardTitle style={{ marginBottom: 0 }}>Filter Options</FilterCardTitle>
+        <ArrowIcon open={filterOpen}>
+          {filterOpen ? <FaChevronDown /> : <FaChevronUp />}
+        </ArrowIcon>
+      </FilterCardTitleRow>
+      <br></br>
+      {filterOpen && (
+        <FilterBar>
+          {FILTERS.map(f => (
+            <FilterButton
+              key={f.value}
+              active={selectedFilter === f.value}
+              onClick={() => handleFilterChange(f.value)}
+            >
+              {f.label}
+            </FilterButton>
+          ))}
+          {/* For custom range, show date pickers if selected */}
+          {selectedFilter === 'custom' && (
+            <>
+              <DateInput
+                type="date"
+                value={customRange.from}
+                onChange={e => setCustomRange(r => ({ ...r, from: e.target.value }))}
+                style={{ marginLeft: 12, marginRight: 6 }}
+              />
+              <span style={{ fontWeight: 500, color: '#222' }}>to</span>
+              <DateInput
+                type="date"
+                value={customRange.to}
+                onChange={e => setCustomRange(r => ({ ...r, to: e.target.value }))}
+                style={{ marginLeft: 6 }}
+              />
+            </>
           )}
-        </FilterCard>
-        <div className="container" style={{  margin: '0 auto', padding: 24 }}>
-          <div style={{
-            fontSize: 16,
-            fontWeight: 600,
-            color: 'rgb(50, 51, 52)',
-            marginBottom: 12,
-            textAlign: 'right',
-            letterSpacing: 0.2,
-          }}>
-            Total Chats: {total}
-          </div>
-          <br></br>
-          {loading && <div>Loading chats...</div>}
-          {error && <div style={{ color: 'red', marginBottom: 16 }}>{error}</div>}
-          {!loading && !error && <ChatsCardGrid chats={chats} onCardClick={setModalChat} />}
-          <PaginationRow>
-            <PaginationButton onClick={handlePrev} disabled={page === 1}>Previous</PaginationButton>
-            <span style={{ fontSize: 15, fontWeight: 500 }}>Page {page} of {totalPages}</span>
-            <PaginationButton onClick={handleNext} disabled={page === totalPages || chats.length < PAGE_SIZE}>Next</PaginationButton>
-          </PaginationRow>
-        </div>
-      </MainContent>
+        </FilterBar>
+      )}
+    </FilterCard>
+    <div className="container" style={{  margin: '0 auto', padding: 24 }}>
+      <div style={{
+        fontSize: 16,
+        fontWeight: 600,
+        color: 'rgb(50, 51, 52)',
+        marginBottom: 12,
+        textAlign: 'right',
+        letterSpacing: 0.2,
+      }}>
+        Total Chats: {total}
+      </div>
+      <br></br>
+      {loading && <div>Loading chats...</div>}
+      {error && <div style={{ color: 'red', marginBottom: 16 }}>{error}</div>}
+      {!loading && !error && <ChatsCardGrid chats={chats} onCardClick={setModalChat} />}
+      <PaginationRow>
+        <PaginationButton onClick={handlePrev} disabled={page === 1}>Previous</PaginationButton>
+        <span style={{ fontSize: 15, fontWeight: 500 }}>Page {page} of {totalPages}</span>
+        <PaginationButton onClick={handleNext} disabled={page === totalPages || chats.length < PAGE_SIZE}>Next</PaginationButton>
+      </PaginationRow>
+    </div>
       {modalChat && (
         <ModalOverlay onClick={() => setModalChat(null)}>
           <ModalContent onClick={e => e.stopPropagation()}>
@@ -644,7 +656,8 @@ const CompanyChatsPage = () => {
           </ModalContent>
         </ModalOverlay>
       )}
-    </DashboardContainer>
+    </CompanyChatsContainer>
+    </CompanyChatsLayout>
   );
 };
 
