@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import styled from 'styled-components';
 import authService from '../api/AuthService';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import companyService from '../api/CompanyService';
 import { FaComments } from 'react-icons/fa';
 import chatService from '../api/ChatService';
+import UserSubscriptionService from '../api/UserSubscriptionService';
 import UserPageLayout from '../components/layout/UserPageLayout';
 // Simple icon components for meta row
 const GlobeIcon = () => <span role="img" aria-label="globe">🌍</span>;
@@ -272,6 +273,22 @@ const ChatIconButton = styled.a`
   text-decoration: none;
 `;
 
+const UpgradeSubscriptionButton = styled.button`
+  background: rgb(8, 129, 255);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 12px;
+  &:hover {
+    background: rgb(20, 38, 69);
+  }
+`;
+
 const Tooltip = styled.div`
   visibility: hidden;
   opacity: 0;
@@ -339,6 +356,7 @@ const DashboardLayout = styled.div`
 
 const DashboardPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   useEffect(() => {
     document.title = 'Qompany - Dashboard';
   }, []);
@@ -351,6 +369,9 @@ const DashboardPage = () => {
   const [loadingCompanies, setLoadingCompanies] = React.useState(true);
   const [companiesError, setCompaniesError] = React.useState('');
   const [chatCounts, setChatCounts] = React.useState({});
+  const [userSubscription, setUserSubscription] = React.useState(null);
+  const [loadingSubscription, setLoadingSubscription] = React.useState(true);
+  const [subscriptionError, setSubscriptionError] = React.useState('');
 
   useEffect(() => {
     const fetchCompanies = async () => {
@@ -372,6 +393,40 @@ const DashboardPage = () => {
     };
     fetchCompanies();
   }, [user?.userId]);
+
+  // Fetch user subscription
+  useEffect(() => {
+    const fetchUserSubscription = async () => {
+      if (!user?.userId) return;
+      setLoadingSubscription(true);
+      setSubscriptionError('');
+      try {
+        const userSubscriptionService = new UserSubscriptionService();
+        const response = await userSubscriptionService.getActiveUserSubscription(user.userId);
+        if (response.ok) {
+          setUserSubscription(response.data.data);
+        } else {
+          setSubscriptionError('Failed to fetch subscription.');
+        }
+      } catch (err) {
+        setSubscriptionError('Network error. Please try again.');
+      } finally {
+        setLoadingSubscription(false);
+      }
+    };
+    fetchUserSubscription();
+  }, [user?.userId]);
+
+  // Handle navigation state from pricing page
+  useEffect(() => {
+    if (location.state?.action === 'upgrade' && location.state?.selectedPlanId) {
+      // Here you can handle the upgrade flow
+      // For now, we'll just clear the state and show a message
+      console.log('Upgrade requested for plan:', location.state.selectedPlanId);
+      // Clear the navigation state
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.state, navigate, location.pathname]);
 
   // Fetch chat counts after companies are loaded
   React.useEffect(() => {
@@ -404,6 +459,10 @@ const DashboardPage = () => {
 
   const handleUploadKB = (companyId) => {
     navigate(`/upload-knowledge-base/${companyId}`);
+  };
+
+  const handleUpgradeSubscription = () => {
+    navigate('/upgrade-plan');
   };
 
   return (
@@ -543,6 +602,37 @@ const DashboardPage = () => {
               <div style={{ fontSize: '14px', fontWeight: '500', color: '#111827' }}>
                 {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
               </div>
+            </div>
+            
+            <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #e5e7eb' }}>
+              <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
+                Subscription Status
+              </div>
+              {loadingSubscription ? (
+                <div style={{ fontSize: '14px', color: '#6b7280' }}>Loading...</div>
+              ) : subscriptionError ? (
+                <div style={{ fontSize: '14px', color: '#ef4444' }}>{subscriptionError}</div>
+              ) : userSubscription ? (
+                <div>
+                  {userSubscription.subscriptionPlanId && (
+                    <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500', color: '#111827', marginBottom: '4px' }}>
+                       {userSubscription.subscriptionPlanId.subscriptionPlanName || 'N/A'}
+                    </div>
+                  )}
+                 
+                  {userSubscription.createdAt && (
+                    <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500', color: '#111827', marginBottom: '4px' }}>
+                      Ends: {new Date(userSubscription.subscriptionEndDate).toLocaleDateString()}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div style={{ fontSize: '14px', color: '#6b7280' }}>No active subscription</div>
+              )}
+              
+              <UpgradeSubscriptionButton onClick={handleUpgradeSubscription}>
+                {userSubscription ? 'Upgrade Subscription' : 'Get Subscription'}
+              </UpgradeSubscriptionButton>
             </div>
           </ContentCard>
         </ContentGrid>

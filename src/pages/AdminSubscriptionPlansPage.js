@@ -123,9 +123,7 @@ const CrumbCurrent = styled.span`
 
 const Breadcrumbs = () => (
   <BreadcrumbsWrapper aria-label="breadcrumb">
-    <CrumbLink to="/">Home</CrumbLink>
-    <CrumbSeparator>&gt;</CrumbSeparator>
-    <CrumbLink to="/admin">Admin</CrumbLink>
+    <CrumbLink to="/dashboard">Dashboard</CrumbLink>
     <CrumbSeparator>&gt;</CrumbSeparator>
     <CrumbCurrent>Subscription Plans</CrumbCurrent>
   </BreadcrumbsWrapper>
@@ -1336,21 +1334,6 @@ const AdminSubscriptionPlansPage = () => {
     } catch (err) {
       console.error('Error updating plan:', err);
       let errorMessage = 'An error occurred while updating the plan';
-
-      if (err.message.includes('Expected JSON but got')) {
-        errorMessage = 'Server returned an invalid response. Please check your connection and try again.';
-      } else if (err.message.includes('HTTP 401')) {
-        errorMessage = 'Authentication failed. Please log in again.';
-      } else if (err.message.includes('HTTP 403')) {
-        errorMessage = 'You do not have permission to update this plan.';
-      } else if (err.message.includes('HTTP 404')) {
-        errorMessage = 'Plan not found.';
-      } else if (err.message.includes('HTTP 500')) {
-        errorMessage = 'Server error. Please try again later.';
-      } else if (err.message) {
-        errorMessage = err.message;
-      }
-
       alert(errorMessage);
     } finally {
       setEditingPlan(false);
@@ -1457,7 +1440,7 @@ const AdminSubscriptionPlansPage = () => {
       <ContentCard>
         <ContentHeader>
           <ContentTitle>Subscription Plans</ContentTitle>
-          <ActionButton className="edit" onClick={() => setShowCreateModal(true)}>
+          <ActionButton className="edit" style={{ background: 'rgb(8, 129, 255)' }} onClick={() => setShowCreateModal(true)}>
             + Create Plan
           </ActionButton>
         </ContentHeader>

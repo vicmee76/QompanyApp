@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import userService from '../api/UserService';
 import Snackbar from '../components/ui/Snackbar';
@@ -191,6 +191,11 @@ const NameRow = styled.div`
 
 const SignUpPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Get selected plan ID from navigation state
+  const selectedPlanId = location.state?.selectedPlanId;
+
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -272,8 +277,10 @@ const SignUpPage = () => {
           setApiError(data.message || 'Registration failed.');
         } else {
           setSuccess(true);
-          // Navigate to VerifyToken page with the user ID
-          setTimeout(() => navigate(`/verify-token/${data.data._id}`), 2000);
+          // Navigate to VerifyToken page with the user ID and selectedPlanId
+          setTimeout(() => navigate(`/verify-token/${data.data._id}`, { 
+            state: { selectedPlanId: selectedPlanId } 
+          }));
         }
       } catch (err) {
         console.log(err);

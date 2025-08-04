@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { FaCheckCircle } from 'react-icons/fa';
 import kodeeImg from '../../assets/images/chat-example.png';
 import { useNavigate } from 'react-router-dom';
+import SubscriptionPlanService from '../../api/SubscriptionPlanService';
 
 const Section = styled.section`
   background:rgb(245, 249, 255);
@@ -140,6 +141,35 @@ const GetStartedButton = styled.button`
 
 const AIChatFeature = () => {
   const navigate = useNavigate();
+  const subscriptionPlanService = new SubscriptionPlanService();
+
+  const handleGetStarted = async () => {
+    try {
+      // Fetch subscription plans to find the free plan
+      const response = await subscriptionPlanService.getAllSubscriptionPlans({ page: 1, limit: 10 });
+      
+      if (response.ok) {
+        // Find the free plan (price === 0)
+        const freePlan = (response.data.subscriptionPlans || [])
+          .find(plan => plan.isActive && plan.price === 0);
+        
+        // Navigate to sign up page with the free plan ID
+        navigate('/signup', { 
+          state: { 
+            selectedPlanId: freePlan ? freePlan._id : null
+          } 
+        });
+      } else {
+        // Fallback if plans can't be fetched
+        navigate('/signup');
+      }
+    } catch (error) {
+      console.error('Error fetching plans:', error);
+      // Fallback if there's an error
+      navigate('/signup');
+    }
+  };
+
   return (
     <Section>
       <LeftCol>
@@ -149,7 +179,7 @@ const AIChatFeature = () => {
           {"\n\n"}
           Any business can integrate Qompany on their website; it's ready to answer any questions – just chat to get help.
         </Description>
-        <GetStartedButton onClick={() => navigate('/signup')}>
+        <GetStartedButton onClick={handleGetStarted}>
           Get Started
         </GetStartedButton>
       </LeftCol>

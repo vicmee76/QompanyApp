@@ -6,6 +6,7 @@ import SideNavigation from './SideNavigation';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../api/AuthService';
+import SubscriptionPlanService from '../../api/SubscriptionPlanService';
 
 const HeaderContainer = styled.header`
   position: fixed;
@@ -89,6 +90,7 @@ const Header = () => {
   const [userDisplayName, setUserDisplayName] = useState('');
   const [userRole, setUserRole] = useState('');
   const navigate = useNavigate();
+  const subscriptionPlanService = new SubscriptionPlanService();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -133,8 +135,31 @@ const Header = () => {
     };
   }, []);
 
-  const handleGetStarted = () => {
-    navigate('/signup');
+  const handleGetStarted = async () => {
+    try {
+      // Fetch subscription plans to find the free plan
+      const response = await subscriptionPlanService.getAllSubscriptionPlans({ page: 1, limit: 10 });
+      
+      if (response.ok) {
+        // Find the free plan (price === 0)
+        const freePlan = (response.data.subscriptionPlans || [])
+          .find(plan => plan.isActive && plan.price === 0);
+        
+        // Navigate to sign up page with the free plan ID
+        navigate('/signup', { 
+          state: { 
+            selectedPlanId: freePlan ? freePlan._id : null
+          } 
+        });
+      } else {
+        // Fallback if plans can't be fetched
+        navigate('/signup');
+      }
+    } catch (error) {
+      console.error('Error fetching plans:', error);
+      // Fallback if there's an error
+      navigate('/signup');
+    }
   };
 
   const handleSignIn = () => {

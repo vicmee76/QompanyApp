@@ -313,39 +313,9 @@ const CopyRow = styled.div`
   margin-top: 6px;
 `;
 
-const InfoIcon = styled.span`
-  display: inline-flex;
-  align-items: center;
-  margin-left: 8px;
-  color: #bbb;
-  cursor: pointer;
-  font-size: 1.1em;
-  position: relative;
-  &:hover {
-    color: rgb(8, 129, 255);
-  }
-`;
 
-const InfoTooltip = styled.span`
-  position: absolute;
-  left: 120%;
-  top: 50%;
-  transform: translateY(-50%);
-  background: #222;
-  color: #fff;
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  white-space: nowrap;
-  z-index: 10;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s;
-  ${InfoIcon}:hover & {
-    opacity: 1;
-    pointer-events: auto;
-  }
-`;
+
+
 
 const AboutUsPage = () => {
   const [inputValue, setInputValue] = useState('');

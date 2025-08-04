@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import userService from '../api/UserService';
+import PaymentService from '../api/PaymentService';
+import UserSubscriptionService from '../api/UserSubscriptionService';
 import Snackbar from '../components/ui/Snackbar';
 import authService from '../api/AuthService';
 
@@ -124,6 +126,13 @@ const ResendButton = styled.button`
 const VerifyTokenPage = () => {
   const { userId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const paymentService = new PaymentService();
+  const userSubscriptionService = new UserSubscriptionService();
+  
+  // Get selected plan ID from navigation state
+  const selectedPlanId = location.state?.selectedPlanId;
+  
   const [token, setToken] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -157,9 +166,28 @@ const VerifyTokenPage = () => {
       if (ok) {
         // Store authentication data
         authService.setAuthData(data.data);
-        
         setSuccess(true);
-        setTimeout(() => navigate('/dashboard'), 2000);
+        console.log("selectedPlanId", selectedPlanId);
+        // Create free payment and user subscription if a plan is selected
+        if (selectedPlanId) {
+          try {
+            const paymentRes = await paymentService.createFreePayment(userId, selectedPlanId);
+            const paymentId = paymentRes?.data?.data?._id;
+            if (paymentId) {
+              await userSubscriptionService.createUserSubscription(
+                userId,
+                selectedPlanId,
+                0,
+                'monthly',
+                paymentId
+              );
+            }
+          } catch (err) {
+            console.warn('Payment or subscription creation failed:', err);
+          }
+        }
+        
+        setTimeout(() => navigate('/dashboard'));
       } else {
         setError(data.message || 'Verification failed. Please try again.');
       }
