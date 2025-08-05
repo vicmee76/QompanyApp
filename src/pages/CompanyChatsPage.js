@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import chatService from '../api/ChatService';
 import companyService from '../api/CompanyService';
+import UserSubscriptionService from '../api/UserSubscriptionService';
 import './CompanyChatsPage.css';
 import styled from 'styled-components';
 import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
@@ -36,7 +37,7 @@ const CompanyChatsLayout = styled.div`
   }
 `;
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 const WelcomeRow = styled.div`
   display: flex;
@@ -220,8 +221,6 @@ const CrumbCurrent = styled.span`
 
 const Breadcrumbs = () => (
   <BreadcrumbsWrapper aria-label="breadcrumb">
-    <CrumbLink to="/">Home</CrumbLink>
-    <CrumbSeparator>&gt;</CrumbSeparator>
     <CrumbLink to="/dashboard">Dashboard</CrumbLink>
     <CrumbSeparator>&gt;</CrumbSeparator>
     <CrumbCurrent>Company Questions</CrumbCurrent>
@@ -480,9 +479,41 @@ const CompanyChatsPage = () => {
   const [companyName, setCompanyName] = useState('');
   const [modalChat, setModalChat] = useState(null);
   const [selectedFilter, setSelectedFilter] = useState('');
-  // For custom date range (future use)
   const [customRange, setCustomRange] = useState({ from: '', to: '' });
   const [filterOpen, setFilterOpen] = useState(false);
+  const [userSubscription, setUserSubscription] = useState(null);
+  const [loadingSubscription, setLoadingSubscription] = useState(true);
+
+  // Fetch user subscription
+  useEffect(() => {
+    const fetchUserSubscription = async () => {
+      const user = authService.getUser();
+      if (!user?.userId) {
+        setLoadingSubscription(false);
+        return;
+      }
+
+      try {
+        const userSubscriptionService = new UserSubscriptionService();
+        const response = await userSubscriptionService.getActiveUserSubscription(user.userId);
+
+        if (response.ok && response.data.data) {
+          const subscription = response.data.data;
+          setUserSubscription(subscription);
+        }
+      } catch (err) {
+        console.error('Error fetching user subscription:', err);
+      } finally {
+        setLoadingSubscription(false);
+      }
+    };
+
+    fetchUserSubscription();
+  }, []);
+  // Function to get max question listing from subscription
+  const getMaxQuestionListing = () => {
+    return userSubscription?.subscriptionPlanId?.maxQuestionListing;
+  };
 
   useEffect(() => {
     const fetchCompany = async () => {
@@ -507,7 +538,10 @@ const CompanyChatsPage = () => {
     const fetchChats = async () => {
       setLoading(true);
       setError('');
-      let options = { page: page, limit: PAGE_SIZE };
+
+      let pageSize = PAGE_SIZE >= getMaxQuestionListing() ?  getMaxQuestionListing() : PAGE_SIZE;
+
+      let options = { page: page, limit: pageSize };
       if (selectedFilter) {
         options.dateFilter = selectedFilter;
         if (selectedFilter === 'custom') {
@@ -517,6 +551,7 @@ const CompanyChatsPage = () => {
       }
       try {
         const res = await chatService.getCompanyChats(companyId, options);
+        console.log('chats', res);
         if (res.ok) {
           setChats(res.data?.chats || res.data || []);
           setTotal(res.data?.total || res.data?.count || (res.data?.chats ? res.data.chats.length : (res.data?.length || 0)));
@@ -532,7 +567,11 @@ const CompanyChatsPage = () => {
     if (companyId) fetchChats();
   }, [companyId, page, selectedFilter, customRange]);
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  
+
+  const pageSize = PAGE_SIZE >= getMaxQuestionListing() ?  getMaxQuestionListing() : PAGE_SIZE;
+
+  const totalPages = Math.max(1, Math.ceil(getMaxQuestionListing() / pageSize));
 
   const handlePrev = () => setPage((p) => Math.max(1, p - 1));
   const handleNext = () => setPage((p) => (p < totalPages ? p + 1 : p));
@@ -542,6 +581,8 @@ const CompanyChatsPage = () => {
     setSelectedFilter(value);
     setPage(1);
   };
+
+ 
 
   return (
     <CompanyChatsLayout isAdmin={authService.getUserRole() === 'admin'}>
@@ -589,14 +630,35 @@ const CompanyChatsPage = () => {
     </FilterCard>
     <div className="container" style={{  margin: '0 auto', padding: 24 }}>
       <div style={{
-        fontSize: 16,
-        fontWeight: 600,
-        color: 'rgb(50, 51, 52)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
         marginBottom: 12,
-        textAlign: 'right',
-        letterSpacing: 0.2,
       }}>
-        Total Chats: {total}
+        {userSubscription && (
+          <div style={{
+            background: 'rgb(20, 38, 69)',
+            color: 'lightgray',
+            padding: '8px 12px',
+            borderRadius: '6px',
+            border: '1px solid #e9ecef',
+            fontSize: '15px',
+          }}>
+            <span style={{ fontWeight: '600', color: 'white' }}>
+              {userSubscription.subscriptionPlanId?.subscriptionPlanName} Plan
+            </span>
+            {' • '}
+            Max Questions listing: {getMaxQuestionListing()}
+          </div>
+        )}
+        <div style={{
+          fontSize: 16,
+          fontWeight: 600,
+          color: 'rgb(50, 51, 52)',
+          letterSpacing: 0.2,
+        }}>
+          Total Chats: {total}
+        </div>
       </div>
       <br></br>
       {loading && <div>Loading chats...</div>}

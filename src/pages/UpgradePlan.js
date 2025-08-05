@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { useNavigate, Link } from 'react-router-dom';
 import SubscriptionPlanService from '../api/SubscriptionPlanService';
 import UserSubscriptionService from '../api/UserSubscriptionService';
+import PaymentService from '../api/PaymentService';
 import authService from '../api/AuthService';
 import AdminPageLayout from '../components/layout/AdminPageLayout';
 
@@ -447,10 +448,51 @@ const PayNowButton = styled.button`
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
+  position: relative;
   
   &:hover {
     background:  rgb(20, 38, 69);
   }
+  
+  &:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+  }
+`;
+
+const LoadingOverlay = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1001;
+  border-radius: 12px;
+`;
+
+const LoadingSpinner = styled.div`
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f4f6;
+  border-top: 4px solid rgb(8, 129, 255);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+`;
+
+const LoadingText = styled.div`
+  margin-left: 12px;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
 `;
 
 const BreadcrumbsWrapper = styled.nav`
@@ -493,6 +535,7 @@ const PricingPage = () => {
   const [error, setError] = useState(null);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
+  const [paymentLoading, setPaymentLoading] = useState(false);
   const navigate = useNavigate();
 
   const subscriptionPlanService = new SubscriptionPlanService();
@@ -611,11 +654,37 @@ const PricingPage = () => {
     setSelectedPlan(null);
   };
 
-  const handlePayNow = () => {
-    // Here you would integrate with your payment system
-    console.log('Processing payment for plan:', selectedPlan);
-    // For now, just close the modal
-    handleCloseModal();
+  const handlePayNow = async () => {
+    try {
+      setPaymentLoading(true);
+      
+      // Get current user
+      const user = authService.getUser();
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
+      // Initialize payment
+      const paymentService = new PaymentService();
+      const result = await paymentService.initializePaystackPayment(
+        user.email,
+        selectedPlan.price,
+        user.userId,
+        selectedPlan._id
+      );
+
+      if (result.ok && result.data.data && result.data.data.authorization_url) {
+        // Redirect to Paystack payment page
+        window.location.href = result.data.data.authorization_url;
+      } else {
+        throw new Error(result.data.message || 'Failed to initialize payment');
+      }
+    } catch (error) {
+      console.error('Payment initialization error:', error);
+      alert('Payment initialization failed: ' + error.message);
+    } finally {
+      setPaymentLoading(false);
+    }
   };
 
   const isCurrentPlan = (plan) => {
@@ -837,6 +906,12 @@ const PricingPage = () => {
       {showUpgradeModal && selectedPlan && (
         <Modal onClick={handleCloseModal}>
           <ModalContent onClick={(e) => e.stopPropagation()}>
+            {paymentLoading && (
+              <LoadingOverlay>
+                <LoadingSpinner />
+                <LoadingText>Initializing payment...</LoadingText>
+              </LoadingOverlay>
+            )}
             <ModalHeader>
               <ModalTitle>Upgrade to {selectedPlan.subscriptionPlanName}</ModalTitle>
               <CloseButton onClick={handleCloseModal}>&times;</CloseButton>
@@ -901,11 +976,11 @@ const PricingPage = () => {
             </div>
 
             <ModalActions>
-              <CancelButton onClick={handleCloseModal}>
+              <CancelButton onClick={handleCloseModal} disabled={paymentLoading}>
                 Cancel
               </CancelButton>
-              <PayNowButton onClick={handlePayNow}>
-                Pay Now
+              <PayNowButton onClick={handlePayNow} disabled={paymentLoading}>
+                {paymentLoading ? 'Processing...' : 'Pay Now'}
               </PayNowButton>
             </ModalActions>
           </ModalContent>

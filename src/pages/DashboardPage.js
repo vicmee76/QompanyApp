@@ -18,7 +18,7 @@ const CompanyListWrapper = styled.div`
 
 const UploadButton = styled.button`
   margin-top: 8px;
-  background: #3B82F6;
+  background: ${props => props.disabled ? '#9ca3af' : '#3B82F6'};
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -26,10 +26,10 @@ const UploadButton = styled.button`
   font-size: 12px;
   font-weight: 500;
   height: 28px;
-  cursor: pointer;
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
   transition: background 0.2s;
   &:hover {
-    background: #2563eb;
+    background: ${props => props.disabled ? '#9ca3af' : '#2563eb'};
   }
 `;
 
@@ -51,7 +51,7 @@ const CompanyCard = styled.div`
   border: 1px solid ${({ docPaths }) => getBorderColor(docPaths)};
   background: #FFFFFF;
   padding: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 30px;
   transition: box-shadow 0.2s, background 0.2s, border-color 0.2s;
   position: relative;
   &:hover {
@@ -61,18 +61,18 @@ const CompanyCard = styled.div`
 `;
 
 const ChatCount = styled.div`
-  background:rgb(159, 173, 195);
+  background: ${props => props.disabled ? '#9ca3af' : 'rgb(20, 38, 69)'};
   color: #fff;
   font-size: 13px;
   border-radius: 8px;
   padding: 2px 10px;
   font-weight: 500;
   box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-  cursor: pointer;
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
   transition: background 0.2s;
   &:hover {
-    background: #065f46;
-    text-decoration: underline;
+    background: ${props => props.disabled ? '#9ca3af' : '#065f46'};
+    text-decoration: ${props => props.disabled ? 'none' : 'underline'};
   }
 `;
 
@@ -167,13 +167,13 @@ const CreateCompanyButton = styled.button`
   height: 48px;
   padding: 0 32px;
   border-radius: 8px;
-  background-color: rgb(8, 129, 255);
+  background-color: ${props => props.disabled ? '#9ca3af' : 'rgb(8, 129, 255)'};
   color: #fff;
   font-weight: 600;
   font-size: 16px;
   border: none;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(8, 129, 255, 0.08);
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+  box-shadow: ${props => props.disabled ? 'none' : '0 2px 8px rgba(8, 129, 255, 0.08)'};
   transition: background 0.2s;
   margin-left: 32px;
   @media (max-width: 600px) {
@@ -182,7 +182,7 @@ const CreateCompanyButton = styled.button`
     max-width: 320px;
   }
   &:hover {
-    background-color: rgb(20, 38, 69);
+    background-color: ${props => props.disabled ? '#9ca3af' : 'rgb(20, 38, 69)'};
   }
 `;
 
@@ -212,6 +212,81 @@ const CardTitle = styled.h3`
   margin-bottom: 16px;
 `;
 
+const EmptyStateContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 2px dashed #d1d5db;
+  margin: 16px 0;
+  
+  @media (max-width: 768px) {
+    padding: 32px 16px;
+  }
+`;
+
+const EmptyStateIcon = styled.div`
+  margin-bottom: 16px;
+  
+  @media (max-width: 768px) {
+    svg {
+      width: 48px;
+      height: 48px;
+    }
+  }
+`;
+
+const EmptyStateTitle = styled.h3`
+  font-size: 20px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 8px 0;
+  
+  @media (max-width: 768px) {
+    font-size: 18px;
+  }
+`;
+
+const EmptyStateMessage = styled.p`
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0 0 24px 0;
+  line-height: 1.5;
+  max-width: 400px;
+  
+  @media (max-width: 768px) {
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+`;
+
+const EmptyStateButton = styled.button`
+  background: ${props => props.disabled ? '#9ca3af' : 'rgb(8, 129, 255)'};
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+  transition: all 0.2s ease;
+  box-shadow: ${props => props.disabled ? 'none' : '0 2px 4px rgba(8, 129, 255, 0.1)'};
+  
+  &:hover {
+    background: ${props => props.disabled ? '#9ca3af' : 'rgb(20, 38, 69)'};
+    transform: ${props => props.disabled ? 'none' : 'translateY(-1px)'};
+  }
+  
+  @media (max-width: 768px) {
+    padding: 10px 20px;
+    font-size: 13px;
+  }
+`;
+
 
 
 const DocLink = styled.a`
@@ -237,7 +312,7 @@ const DocIcon = () => (
 const ChangeDocButton = styled.button`
   margin-top: 6px;
   margin-left: 10px;
-  background: rgb(159, 173, 195);
+  background: ${props => props.disabled ? '#9ca3af' : 'rgb(8, 129, 255)'};
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -245,10 +320,10 @@ const ChangeDocButton = styled.button`
   font-size: 13px;
   height: 24px;
   font-weight: 500;
-  cursor: pointer;
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
   transition: background 0.2s;
   &:hover {
-    background: rgb(20, 38, 69);
+    background: ${props => props.disabled ? '#9ca3af' : 'rgb(20, 38, 69)'};
   }
 `;
 
@@ -383,7 +458,7 @@ const DashboardPage = () => {
         if (response.ok) {
           setCompanies(response.data.data || []);
         } else {
-          setCompaniesError('Failed to fetch companies.');
+          setCompaniesError('No companies found. Please create a company.');
         }
       } catch (err) {
         setCompaniesError('Network error. Please try again.');
@@ -403,10 +478,11 @@ const DashboardPage = () => {
       try {
         const userSubscriptionService = new UserSubscriptionService();
         const response = await userSubscriptionService.getActiveUserSubscription(user.userId);
+
         if (response.ok) {
           setUserSubscription(response.data.data);
         } else {
-          setSubscriptionError('Failed to fetch subscription.');
+          setSubscriptionError('No active subscription found.');
         }
       } catch (err) {
         setSubscriptionError('Network error. Please try again.');
@@ -438,10 +514,18 @@ const DashboardPage = () => {
         if (!company._id) return;
         try {
           const res = await chatService.countChatsByCompanyId(company._id);
+
+          console.log(company._id, res);
           
-          counts[company._id] = res.ok && typeof res.data.count === 'number' ? res.data.count.toString() : '-';
+          // Check if response is successful and count is a valid number
+          if (res.ok && typeof res.data.count === 'number') {
+            // If count is 0, show '-' instead of '0'
+            counts[company._id] = res.data.count === 0 ? '0' : res.data.count.toString();
+          } else {
+            counts[company._id] = '0';
+          }
         } catch {
-          counts[company._id] = '-';
+          counts[company._id] = '0';
         }
       }));
       if (isMounted) setChatCounts(counts);
@@ -455,6 +539,35 @@ const DashboardPage = () => {
     if (hour < 12) return 'Good morning';
     if (hour < 18) return 'Good afternoon';
     return 'Good evening';
+  };
+
+  const isCreateCompanyDisabled = () => {
+    // If no subscription, disable
+    if (!userSubscription) return true;
+    
+    // Get company count from subscription
+    const subscriptionCompanyCount = userSubscription.subscriptionPlanId?.companyCount || 0;
+    
+    // Get current number of companies
+    const currentCompanyCount = companies.length;
+    
+    // Disable if current companies >= subscription limit
+    return currentCompanyCount >= subscriptionCompanyCount;
+  };
+
+  const getCreateCompanyTooltip = () => {
+    if (!userSubscription) {
+      return 'Active subscription required to create companies';
+    }
+    
+    const subscriptionCompanyCount = userSubscription.subscriptionPlanId?.companyCount || 0;
+    const currentCompanyCount = companies.length;
+    
+    if (currentCompanyCount >= subscriptionCompanyCount) {
+      return `You have reached the maximum number of companies (${subscriptionCompanyCount}) for your current plan. Upgrade to create more companies.`;
+    }
+    
+    return '';
   };
 
   const handleUploadKB = (companyId) => {
@@ -478,7 +591,11 @@ const DashboardPage = () => {
                 Welcome to your Qompany dashboard. Here's what's happening with your account.
               </WelcomeSubtitle>
             </WelcomeText>
-            <CreateCompanyButton onClick={() => navigate('/create-company')}>
+            <CreateCompanyButton 
+              onClick={() => navigate('/create-company')}
+              disabled={isCreateCompanyDisabled()}
+              title={getCreateCompanyTooltip()}
+            >
               + Create Company
             </CreateCompanyButton>
           </WelcomeSection>
@@ -490,10 +607,27 @@ const DashboardPage = () => {
             <CompanyListWrapper>
               {loadingCompanies ? (
                 <div>Loading companies...</div>
-              ) : companiesError ? (
-                <div style={{ color: 'red' }}>{companiesError}</div>
-              ) : companies.length === 0 ? (
-                <div>You have no companies yet.</div>
+              ) : companiesError || companies.length === 0 ? 
+               (
+                <EmptyStateContainer>
+                  <EmptyStateIcon>
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                      <circle cx="32" cy="32" r="32" fill="#F3F4F6"/>
+                      <path d="M32 16C23.2 16 16 23.2 16 32C16 40.8 23.2 48 32 48C40.8 48 48 40.8 48 32C48 23.2 40.8 16 32 16ZM34 42H30V38H34V42ZM34 34H30V22H34V34Z" fill="#9CA3AF"/>
+                    </svg>
+                  </EmptyStateIcon>
+                  <EmptyStateTitle>No Companies Yet</EmptyStateTitle>
+                  <EmptyStateMessage>
+                    Get started by creating a company to upload knowledge base and start chatting with AI.
+                  </EmptyStateMessage>
+                  <EmptyStateButton 
+                    onClick={() => navigate('/create-company')}
+                    disabled={isCreateCompanyDisabled()}
+                    title={getCreateCompanyTooltip()}
+                  >
+                    + Create Company
+                  </EmptyStateButton>
+                </EmptyStateContainer>
               ) : (
                 companies.map((company, idx) => (
                   <CompanyCard key={company._id || idx} docPaths={company.docPaths}>
@@ -502,7 +636,11 @@ const DashboardPage = () => {
                         <CompanyName>{company.companyName || company.name || 'Unnamed Company'}</CompanyName>
                       </div>
                       <ChatActionsRow>
-                        <ChatCount onClick={() => navigate(`/company-chats/${company._id}`)}>
+                        <ChatCount 
+                          onClick={() => !userSubscription ? null : navigate(`/company-chats/${company._id}`)}
+                          disabled={!userSubscription}
+                          title={!userSubscription ? 'Active subscription required to view chats' : ''}
+                        >
                           {chatCounts[company._id] === undefined ? '...' : chatCounts[company._id]} Questions
                         </ChatCount>
                         {company.chatUrl && typeof company.docPaths === 'string' && company.docPaths.trim() !== '' && (
@@ -546,13 +684,21 @@ const DashboardPage = () => {
                       )}
                       {/* Upload Button (if no doc) */}
                       {company.docPaths == null && (
-                        <UploadButton onClick={() => handleUploadKB(company._id)}>
+                        <UploadButton 
+                          onClick={() => handleUploadKB(company._id)}
+                          disabled={!userSubscription}
+                          title={!userSubscription ? 'Active subscription required to upload knowledge base' : ''}
+                        >
                           Upload Knowledge Base
                         </UploadButton>
                       )}
                       {/* Change Document Button (if doc exists) */}
                       {typeof company.docPaths === 'string' && company.docPaths.trim() !== '' && (
-                        <ChangeDocButton onClick={() => handleUploadKB(company._id)}>
+                        <ChangeDocButton 
+                          onClick={() => handleUploadKB(company._id)}
+                          disabled={!userSubscription}
+                          title={!userSubscription ? 'Active subscription required to change documents' : ''}
+                        >
                           Change Document
                         </ChangeDocButton>
                       )}
@@ -606,7 +752,7 @@ const DashboardPage = () => {
             
             <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #e5e7eb' }}>
               <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
-                Subscription Status
+                Subscription Status 
               </div>
               {loadingSubscription ? (
                 <div style={{ fontSize: '14px', color: '#6b7280' }}>Loading...</div>
@@ -630,9 +776,12 @@ const DashboardPage = () => {
                 <div style={{ fontSize: '14px', color: '#6b7280' }}>No active subscription</div>
               )}
               
-              <UpgradeSubscriptionButton onClick={handleUpgradeSubscription}>
-                {userSubscription ? 'Upgrade Subscription' : 'Get Subscription'}
-              </UpgradeSubscriptionButton>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <UpgradeSubscriptionButton onClick={handleUpgradeSubscription}>
+                  {userSubscription ? 'Upgrade Subscription' : 'Get Subscription'}
+                </UpgradeSubscriptionButton>
+                
+              </div>
             </div>
           </ContentCard>
         </ContentGrid>

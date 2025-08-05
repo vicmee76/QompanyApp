@@ -190,6 +190,7 @@ const Header = () => {
             <Nav style={{ gap: '50px' }}>
               <NavLink href="/dashboard">Dashboard</NavLink>
               <NavLink href="#pricing">Analytics</NavLink>
+              <NavLink href="/subscription-history">Subscriptions</NavLink> 
             </Nav>
           )}
 

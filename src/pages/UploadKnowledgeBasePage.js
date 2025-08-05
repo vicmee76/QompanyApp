@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { useParams, useNavigate } from 'react-router-dom';
 import Snackbar from '../components/ui/Snackbar';
 import companyService from '../api/CompanyService';
 import authService from '../api/AuthService';
+import UserSubscriptionService from '../api/UserSubscriptionService';
 import UserPageLayout from '../components/layout/UserPageLayout';
 // Remove SVG imports and define inline icon components
 const PlusCircleIcon = (props) => (
@@ -194,14 +195,49 @@ const UploadKnowledgeBasePage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [userSubscription, setUserSubscription] = useState(null);
+  const [loadingSubscription, setLoadingSubscription] = useState(true);
+  const [maxFileSizeMB, setMaxFileSizeMB] = useState(7); // Default fallback
+
+  // Fetch user subscription to get max document size
+  useEffect(() => {
+    const fetchUserSubscription = async () => {
+      const user = authService.getUser();
+      if (!user?.userId) {
+        setLoadingSubscription(false);
+        return;
+      }
+
+      try {
+        const userSubscriptionService = new UserSubscriptionService();
+        const response = await userSubscriptionService.getActiveUserSubscription(user.userId);
+
+        if (response.ok && response.data.data) {
+          const subscription = response.data.data;
+          setUserSubscription(subscription);
+          
+          // Get max document size from subscription plan
+          const maxDocSize = subscription.subscriptionPlanId?.maxDocSize || 7;
+          setMaxFileSizeMB(maxDocSize);
+        }
+      } catch (err) {
+        console.error('Error fetching user subscription:', err);
+        // Keep default 7MB if there's an error
+      } finally {
+        setLoadingSubscription(false);
+      }
+    };
+
+    fetchUserSubscription();
+  }, []);
 
   const handleFileChange = (e) => {
     const selected = e.target.files[0];
     if (selected && selected.type !== 'application/pdf') {
       setError('Only PDF files are allowed.');
       setFile(null);
-    } else if (selected && selected.size > 7 * 1024 * 1024) {
-      setError('File size must be less than 7 MB.');
+    } else if (selected && selected.size > maxFileSizeMB * 1024 * 1024) {
+      setError(`File size must be less than ${maxFileSizeMB} MB.`);
       setFile(null);
     } else {
       setError('');
@@ -222,7 +258,7 @@ const UploadKnowledgeBasePage = () => {
       const response = await companyService.uploadKnowledgeBase(companyId, file);
       if (response.ok) {
         setSuccess(true);
-        setTimeout(() => navigate('/dashboard'), 2000);
+        setTimeout(() => navigate('/dashboard'));
       } else {
         const data = await response.json();
         setError(data.message || 'Failed to upload document.');
@@ -273,7 +309,9 @@ const UploadKnowledgeBasePage = () => {
               >
                 <PlusCircleIcon style={{ fontSize: 24, color: '#999', marginBottom: 8 }} />
                 <div>Drag & drop or click to choose files</div>
-                <div style={{ color: '#bbb', fontSize: 13, marginTop: 4 }}>Max file size: 7 MB</div>
+                <div style={{ color: '#bbb', fontSize: 13, marginTop: 4 }}>
+                  {loadingSubscription ? 'Loading...' : `Max file size: ${maxFileSizeMB} MB`}
+                </div>
                 <input
                   id="file-upload-input"
                   type="file"

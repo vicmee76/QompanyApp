@@ -12,6 +12,8 @@ import UploadKnowledgeBasePage from './pages/UploadKnowledgeBasePage';
 import AboutUsPage from './pages/AboutUsPage';
 import CompanyChatsPage from './pages/CompanyChatsPage';
 import PricingPage from './pages/UpgradePlan';
+import VerifyPaymentPage from './pages/VerifyPaymentPage';
+import UserSubscriptionHistoryPage from './pages/UserSubscriptionHistoryPage';
 import AdminSubscriptionPlansPage from './pages/AdminSubscriptionPlansPage';
 import AdminPaymentsPage from './pages/AdminPaymentsPage';
 import AdminUsersPage from './pages/AdminUsersPage';
@@ -55,6 +57,8 @@ function App() {
           <Route path="/about-us" element={<AboutUsPage />} />
           <Route path="/company-chats/:companyId" element={<CompanyChatsPage />} />
           <Route path="/upgrade-plan" element={<PricingPage />} />
+          <Route path="/verify-payment" element={<VerifyPaymentPage />} />
+          <Route path="/subscription-history" element={<UserSubscriptionHistoryPage />} />
           
           {/* Admin Routes */}
           <Route path="/admin/subscription-plans" element={<AdminRoute><AdminSubscriptionPlansPage /></AdminRoute>} />
