@@ -369,7 +369,6 @@ const AboutUsPage = () => {
   // Generate session GUID on mount
   useEffect(() => {
     sessionGuidRef.current = generateGUID();
-    console.log('Session GUID:', sessionGuidRef.current);
   }, []);
 
   // Generate 5 random suggestions on each page load

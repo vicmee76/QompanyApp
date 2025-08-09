@@ -4,16 +4,33 @@ import Container from '../ui/Container';
 
 const FeaturesContainer = styled.section`
   padding: 80px 0 96px 0;
+  
+  @media (max-width: 768px) {
+    padding: 60px 0 72px 0;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 40px 0 48px 0;
+  }
+  
+  @media (max-width: 360px) {
+    padding: 32px 0 40px 0;
+  }
 `;
 
 const SectionTitle = styled.h2`
   text-align: center;
   margin-bottom: 24px;
-  font-size: 36px;
+  font-size: clamp(24px, 4vw, 36px);
   font-weight: 600;
   color: #22223b;
-  @media (max-width: 600px) {
-    font-size: 22px;
+  line-height: 1.2;
+  
+  @media (max-width: 768px) {
+    margin-bottom: 16px;
+  }
+  
+  @media (max-width: 480px) {
     margin-bottom: 12px;
   }
 `;
@@ -22,23 +39,49 @@ const SectionSubtitle = styled.p`
   text-align: center;
   margin-top: 50px;
   margin-bottom: 50px;
-  font-size: 1.15rem;
+  font-size: clamp(1rem, 2.5vw, 1.15rem);
   color: #6b7280;
   font-weight: 400;
-  @media (max-width: 600px) {
-    font-size: 1rem;
-    margin-top: 18px;
-    margin-bottom: 18px;
+  line-height: 1.6;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  
+  @media (max-width: 768px) {
+    margin-top: 32px;
+    margin-bottom: 32px;
+    max-width: 500px;
+  }
+  
+  @media (max-width: 480px) {
+    margin-top: 20px;
+    margin-bottom: 20px;
+    max-width: 100%;
+    padding: 0 16px;
   }
 `;
 
 const FeaturesGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr;
-  gap: 40px;
+  gap: 32px;
   margin-top: 0;
-  @media (min-width: 600px) {
+  
+  @media (min-width: 640px) {
     grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  
+  @media (min-width: 1024px) {
+    gap: 32px;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 20px;
+  }
+  
+  @media (max-width: 360px) {
+    gap: 16px;
   }
 `;
 
@@ -53,14 +96,35 @@ const FeatureCard = styled.div`
   align-items: left;
   transition: box-shadow 0.3s cubic-bezier(0.4,0.2,0.2,1), border-color 0.3s cubic-bezier(0.4,0.2,0.2,1), transform 0.3s cubic-bezier(0.4,0.2,0.2,1);
   will-change: transform, box-shadow, border-color;
+  height: 100%;
+  
   &:hover {
     border-color: rgb(8, 129, 255);
     box-shadow: 0 8px 32px rgba(4, 120, 87, 0.13);
     transform: translateY(-8px) scale(1.035);
   }
-  @media (max-width: 600px) {
+  
+  @media (max-width: 768px) {
+    padding: 24px;
+    border-radius: 16px;
+    
+    &:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+  }
+  
+  @media (max-width: 480px) {
+    padding: 20px;
+    border-radius: 12px;
+    
+    &:hover {
+      transform: translateY(-2px) scale(1.01);
+    }
+  }
+  
+  @media (max-width: 360px) {
+    padding: 16px;
     border-radius: 10px;
-    padding: 14px;
   }
 `;
 
@@ -75,36 +139,63 @@ const FeatureIcon = styled.div`
   font-size: 1.5rem;
   margin-bottom: 18px;
   box-shadow: 0 2px 8px rgba(4, 120, 87, 0.06);
-  @media (max-width: 600px) {
+  flex-shrink: 0;
+  
+  @media (max-width: 768px) {
+    width: 48px;
+    height: 48px;
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+  }
+  
+  @media (max-width: 480px) {
+    width: 42px;
+    height: 42px;
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+  }
+  
+  @media (max-width: 360px) {
     width: 36px;
     height: 36px;
     font-size: 1.1rem;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 `;
 
 const FeatureTitle = styled.h3`
-  font-size: 1.08rem;
+  font-size: clamp(1rem, 2vw, 1.08rem);
   font-weight: 600;
   color: #22223b;
   text-align: left;
   margin-bottom: 10px;
-  @media (max-width: 600px) {
-    font-size: 0.98rem;
+  line-height: 1.3;
+  
+  @media (max-width: 768px) {
+    margin-bottom: 8px;
+  }
+  
+  @media (max-width: 480px) {
     margin-bottom: 6px;
   }
 `;
 
 const FeatureDescription = styled.p`
   color: #4b5563;
-  line-height: 1.8;
-  font-size: 1.01rem;
+  line-height: 1.7;
+  font-size: clamp(0.9rem, 1.8vw, 1.01rem);
   text-align: left;
   margin: 0;
   margin-top: 10px;
-  @media (max-width: 600px) {
-    font-size: 0.93rem;
-    margin-top: 4px;
+  
+  @media (max-width: 768px) {
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+  
+  @media (max-width: 480px) {
+    margin-top: 6px;
+    line-height: 1.5;
   }
 `;
 

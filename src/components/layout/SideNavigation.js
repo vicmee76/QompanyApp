@@ -21,7 +21,17 @@ const SideNavContainer = styled.div`
   }
   
   @media (max-width: 768px) {
-    top: 80px;
+    top: 64px;
+    height: calc(100vh - 64px);
+    width: 100%;
+    max-width: 320px;
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  @media (max-width: 480px) {
+    top: 60px;
+    height: calc(100vh - 60px);
+    max-width: 280px;
   }
 `;
 
@@ -46,6 +56,14 @@ const SideNavSubtitle = styled.p`
 
 const MenuSection = styled.div`
   padding: 20px 0;
+  
+  @media (max-width: 768px) {
+    padding: 16px 0;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 12px 0;
+  }
 `;
 
 const MenuTitle = styled.div`
@@ -70,12 +88,29 @@ const MenuItem = styled.div`
     background: #f8f9ff;
     border-left-color: #007AFF;
   }
+  
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    margin: 1px 0;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 14px 16px;
+  }
 `;
 
 const MenuItemText = styled.span`
   font-size: 14px;
   font-weight: 500;
   color: ${props => props.isActive ? '#007AFF' : '#333'};
+  
+  @media (max-width: 768px) {
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 14px;
+  }
 `;
 
 const MenuItemIcon = styled.span`
@@ -101,10 +136,15 @@ const ToggleButton = styled.button`
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
   transition: all 0.3s ease;
+  font-size: 16px;
   
   &:hover {
     background: #0056cc;
     transform: scale(1.05);
+  }
+  
+  &:active {
+    transform: scale(0.95);
   }
   
   @media (min-width: 769px) {
@@ -112,10 +152,27 @@ const ToggleButton = styled.button`
   }
   
   @media (max-width: 768px) {
-    left: 10px;
-    top: 90px;
+    left: 16px;
+    top: 84px;
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+  
+  @media (max-width: 480px) {
+    left: 12px;
+    top: 80px;
     width: 40px;
     height: 40px;
+    font-size: 13px;
+  }
+  
+  @media (max-width: 360px) {
+    left: 8px;
+    top: 76px;
+    width: 36px;
+    height: 36px;
+    font-size: 12px;
   }
 `;
 

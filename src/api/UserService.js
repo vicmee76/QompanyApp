@@ -22,9 +22,6 @@ class UserService {
     const url = `${this.baseUrl}${this.registerPath}`;
     const payload = { firstName, lastName, email, password, role };
     
-    console.log('Making API call to:', url);
-    console.log('Payload:', { ...payload, password: '[HIDDEN]' });
-
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
 
@@ -41,7 +38,6 @@ class UserService {
       clearTimeout(timeout);
       
       const data = await response.json();
-      console.log('Response data:', data);
       
       // Handle different API response structures
       if (data.result) {
@@ -88,9 +84,6 @@ class UserService {
     const url = `${this.baseUrl}${this.verifyTokenPath}`;
     const payload = { userId, token };
     
-    console.log('Making verification API call to:', url);
-    console.log('Payload:', payload);
-
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
 
@@ -107,7 +100,6 @@ class UserService {
       clearTimeout(timeout);
       
       const data = await response.json();
-      console.log('Verification response data:', data);
       
       if (data.result) {
         return { 
@@ -152,9 +144,6 @@ class UserService {
     const url = `${this.baseUrl}${this.resendTokenPath}`;
     const payload = { userId };
     
-    console.log('Making resend token API call to:', url);
-    console.log('Payload:', payload);
-
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
 
@@ -171,7 +160,6 @@ class UserService {
       clearTimeout(timeout);
       
       const data = await response.json();
-      console.log('Resend token response data:', data);
       
       if (data.result) {
         return { 
@@ -212,9 +200,6 @@ class UserService {
     const url = `${this.baseUrl}${this.refreshTokenPath}`;
     const payload = { userId, refreshToken };
     
-    console.log('Making refresh token API call to:', url);
-    console.log('Payload:', { ...payload, refreshToken: '[HIDDEN]' });
-
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
 
@@ -231,7 +216,6 @@ class UserService {
       clearTimeout(timeout);
       
       const data = await response.json();
-      console.log('Refresh token response data:', data);
       
       if (data.result) {
         return { 
@@ -276,9 +260,6 @@ class UserService {
     const url = `${this.baseUrl}${this.loginPath}`;
     const payload = { email, password };
     
-    console.log('Making login API call to:', url);
-    console.log('Payload:', { ...payload, password: '[HIDDEN]' });
-
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
 
@@ -295,7 +276,7 @@ class UserService {
       clearTimeout(timeout);
       
       const data = await response.json();
-      console.log('Login response data:', data);
+      // console.log('Login response data:', data);
       
       if (data.result) {
         return { 

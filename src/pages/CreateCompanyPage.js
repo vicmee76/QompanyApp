@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import companyService from '../api/CompanyService';
 import 'react-country-state-city/dist/react-country-state-city.css';
 import UserPageLayout from '../components/layout/UserPageLayout';
+import { checkAuthAndRedirect } from '../utils/authUtils';
 
 // Custom wide container for Create Company page
 const CreateCompanyContainer = styled.div`
@@ -162,8 +163,12 @@ const CreateCompanyPage = () => {
 
   useEffect(() => {
     document.title = 'Qompany - Create Company';
-    if (!user) navigate('/login');
-  }, [user, navigate]);
+  }, []);
+
+  // Check authentication on component mount
+  useEffect(() => {
+    checkAuthAndRedirect('/login', true);
+  }, []);
 
 
   const handleInputChange = (e) => {

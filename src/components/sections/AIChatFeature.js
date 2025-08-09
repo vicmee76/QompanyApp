@@ -16,19 +16,34 @@ const Section = styled.section`
   max-width: 1300px;
   margin: 0 auto 0 auto;
   gap: 64px;
+  
   @media (max-width: 1100px) {
-    gap: 32px;
+    gap: 48px;
   }
+  
   @media (max-width: 900px) {
     flex-direction: column;
     gap: 40px;
-    padding: 40px 12px;
-    max-width: 100vw;
+    padding: 32px 20px;
+    max-width: 100%;
   }
-  @media (max-width: 600px) {
-    padding: 18px 4px;
+  
+  @media (max-width: 768px) {
+    padding: 28px 16px;
+    border-radius: 16px;
+    gap: 32px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 24px 12px;
+    border-radius: 12px;
+    gap: 24px;
+  }
+  
+  @media (max-width: 360px) {
+    padding: 20px 8px;
     border-radius: 10px;
-    gap: 18px;
+    gap: 20px;
   }
 `;
 
@@ -47,32 +62,43 @@ const LeftCol = styled.div`
 `;
 
 const Title = styled.h2`
-  font-size: 36px;
+  font-size: clamp(24px, 4vw, 36px);
   font-weight: 700;
   color: #111827;
   margin-bottom: 16px;
   margin-top: 0;
-  @media (max-width: 600px) {
-    font-size: 22px;
+  line-height: 1.2;
+  
+  @media (max-width: 768px) {
+    margin-bottom: 12px;
+  }
+  
+  @media (max-width: 480px) {
     margin-bottom: 10px;
   }
 `;
 
 const Description = styled.p`
-  font-size: 18px;
+  font-size: clamp(15px, 2.5vw, 18px);
   color: #374151;
   line-height: 1.6;
   max-width: 500px;
   margin: 0;
   margin-bottom: 0;
   white-space: pre-line;
+  
   @media (max-width: 900px) {
     text-align: center;
     margin-bottom: 0;
+    max-width: 100%;
   }
-  @media (max-width: 600px) {
-    font-size: 15px;
-    margin-bottom: 0;
+  
+  @media (max-width: 768px) {
+    line-height: 1.5;
+  }
+  
+  @media (max-width: 480px) {
+    line-height: 1.4;
   }
 `;
 
@@ -127,15 +153,26 @@ const GetStartedButton = styled.button`
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(8, 129, 255, 0.08);
   transition: background 0.2s;
+  min-height: 48px;
+  
   &:hover {
-    background: rgb(8, 129, 255);
+    background: rgb(20, 38, 69);
   }
+  
+  @media (max-width: 768px) {
+    padding: 10px 28px;
+    font-size: 14px;
+    min-height: 44px;
+    margin-top: 24px;
+  }
+  
   @media (max-width: 600px) {
     width: 100%;
     font-size: 13px;
     padding: 10px 0;
     border-radius: 10px;
     margin-top: 18px;
+    min-height: 42px;
   }
 `;
 

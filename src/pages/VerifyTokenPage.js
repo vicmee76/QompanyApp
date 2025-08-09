@@ -132,6 +132,7 @@ const VerifyTokenPage = () => {
   
   // Get selected plan ID from navigation state
   const selectedPlanId = location.state?.selectedPlanId;
+  console.log("selectedPlanId", selectedPlanId);
   
   const [token, setToken] = useState('');
   const [loading, setLoading] = useState(false);
@@ -167,20 +168,21 @@ const VerifyTokenPage = () => {
         // Store authentication data
         authService.setAuthData(data.data);
         setSuccess(true);
-        console.log("selectedPlanId", selectedPlanId);
         // Create free payment and user subscription if a plan is selected
         if (selectedPlanId) {
           try {
             const paymentRes = await paymentService.createFreePayment(userId, selectedPlanId);
+            console.log("paymentRes", paymentRes);
             const paymentId = paymentRes?.data?.data?._id;
             if (paymentId) {
-              await userSubscriptionService.createUserSubscription(
+             const userSubscriptionRes = await userSubscriptionService.createUserSubscription(
                 userId,
                 selectedPlanId,
                 0,
                 'monthly',
                 paymentId
               );
+              console.log("userSubscriptionRes", userSubscriptionRes);
             }
           } catch (err) {
             console.warn('Payment or subscription creation failed:', err);

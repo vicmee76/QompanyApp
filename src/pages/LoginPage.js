@@ -134,12 +134,26 @@ const PrimaryButton = styled.button`
   border: none;
   cursor: pointer;
   transition: background-color 0.3s ease;
+  
   &:hover {
     background-color: rgb(20, 38, 69);
   }
+  
   &:disabled {
     background-color: #9ca3af;
     cursor: not-allowed;
+  }
+  
+  @media (max-width: 768px) {
+    height: 44px;
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    height: 42px;
+    font-size: 14px;
+    border-radius: 6px;
+    font-weight: 600;
   }
 `;
 
@@ -232,8 +246,6 @@ const LoginPage = () => {
           email: formData.email,
           password: formData.password,
         });
-        
-        console.log('Login API Response:', { ok, data });
         
         if (ok) {
           // Store authentication data

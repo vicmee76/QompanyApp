@@ -14,9 +14,6 @@ class AuthService {
     localStorage.setItem(this.accessTokenKey, token);
     localStorage.setItem(this.refreshTokenKey, refreshToken);
     localStorage.setItem(this.userKey, JSON.stringify(userData));
-    
-    console.log('AuthService: Authentication data stored');
-    
     // Dispatch custom event to notify components of auth state change
     window.dispatchEvent(new Event('authStateChanged'));
   }
@@ -102,7 +99,6 @@ class AuthService {
     localStorage.removeItem(this.accessTokenKey);
     localStorage.removeItem(this.refreshTokenKey);
     localStorage.removeItem(this.userKey);
-    console.log('AuthService: User logged out');
     
     // Dispatch custom event to notify components of auth state change
     window.dispatchEvent(new Event('authStateChanged'));

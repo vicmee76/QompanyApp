@@ -24,7 +24,7 @@ class PaymentService {
     async createFreePayment(userId, subscriptionPlanId) {
         try {
             var url = `${this.baseURL}${this.createFreePaymentURL}`;
-            console.log(url);
+            
             const response = await fetch(url, {
                 method: 'POST',
                 headers: await this.getAuthHeaders(),

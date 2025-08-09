@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import styled from 'styled-components';
 import AdminPageLayout from '../components/layout/AdminPageLayout';
+import { checkAuthAndRedirect } from '../utils/authUtils';
 
 
 const ContentCard = styled.div`
@@ -12,6 +13,11 @@ const ContentCard = styled.div`
 `;
 
 const AdminCompaniesPage = () => {
+  // Check authentication on component mount
+  useEffect(() => {
+    checkAuthAndRedirect('/login', true);
+  }, []);
+
   return (
     <AdminPageLayout>
      

@@ -126,9 +126,22 @@ const CTAButton = styled.button`
   transition: background 0.2s;
   width: 100%;
   max-width: 200px;
+  min-height: 48px;
   
   &:hover {
     background: #2563eb;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 8px 24px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 7px 20px;
+    font-size: 12px;
+    min-height: 42px;
   }
 `;
 
@@ -565,51 +578,7 @@ const PricingSection = () => {
 
 <br></br>
 <br></br>
-          <CompareSection>
-            <CompareTitle>Compare Plans</CompareTitle>
-            
-            <CompareTable>
-              <TableHeader>
-                <TableRow>
-                  <HeaderCell>Features</HeaderCell>
-                  {plans.map(plan => (
-                    <HeaderCell key={plan._id}>{plan.subscriptionPlanName}</HeaderCell>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              
-              <TableBody>
-                {features.map(feature => (
-                  <TableRow key={feature.key}>
-                    <TableCell>
-                      <FeatureLabel>{feature.label}</FeatureLabel>
-                      <FeatureDescription>{feature.description}</FeatureDescription>
-                    </TableCell>
-                    {plans.map(plan => (
-                      <TableCell key={plan._id}>
-                        <FeatureValue>
-                          {getFeatureValue(plan, feature)}
-                        </FeatureValue>
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-                
-                <TableRow>
-                  <TableCell>
-                    <FeatureLabel>Price</FeatureLabel>
-                    <FeatureDescription>Monthly subscription cost for each plan</FeatureDescription>
-                  </TableCell>
-                  {plans.map(plan => (
-                    <PriceCell key={plan._id}>
-                      <PlanName>{plan.subscriptionPlanName}</PlanName>
-                      <PlanPrice>{formatPrice(plan.price)}</PlanPrice>
-                    </PriceCell>
-                  ))}
-                </TableRow>
-              </TableBody>
-            </CompareTable>
-          </CompareSection>
+         
         </>
       )}
     </Section>

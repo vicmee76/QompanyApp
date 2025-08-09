@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import AdminPageLayout from '../components/layout/AdminPageLayout';
 import SubscriptionPlanService from '../api/SubscriptionPlanService';
+import { checkAuthAndRedirect } from '../utils/authUtils';
 
 const ContentHeader = styled.div`
   display: flex;
@@ -1131,6 +1132,11 @@ const AdminSubscriptionPlansPage = () => {
 
   const subscriptionPlanService = new SubscriptionPlanService();
 
+  // Check authentication on component mount
+  useEffect(() => {
+    checkAuthAndRedirect('/login', true);
+  }, []);
+
   const fetchPlans = async (page = 1, limit = 10) => {
     try {
       setLoading(true);
@@ -1301,7 +1307,7 @@ const AdminSubscriptionPlansPage = () => {
 
     setEditingPlan(true);
     try {
-      console.log('Attempting to update plan:', planToEdit._id);
+      // console.log('Attempting to update plan:', planToEdit._id);
       const response = await subscriptionPlanService.updateSubscriptionPlan(planToEdit._id, formData);
 
       if (response.ok) {

@@ -7,6 +7,7 @@ import './CompanyChatsPage.css';
 import styled from 'styled-components';
 import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import authService from '../api/AuthService';
+import { checkAuthAndRedirect } from '../utils/authUtils';
 
 // Custom wide container for Company Chats page
 const CompanyChatsContainer = styled.div`
@@ -484,6 +485,11 @@ const CompanyChatsPage = () => {
   const [userSubscription, setUserSubscription] = useState(null);
   const [loadingSubscription, setLoadingSubscription] = useState(true);
 
+  // Check authentication on component mount
+  useEffect(() => {
+    checkAuthAndRedirect('/login', true);
+  }, []);
+
   // Fetch user subscription
   useEffect(() => {
     const fetchUserSubscription = async () => {
@@ -551,7 +557,7 @@ const CompanyChatsPage = () => {
       }
       try {
         const res = await chatService.getCompanyChats(companyId, options);
-        console.log('chats', res);
+      
         if (res.ok) {
           setChats(res.data?.chats || res.data || []);
           setTotal(res.data?.total || res.data?.count || (res.data?.chats ? res.data.chats.length : (res.data?.length || 0)));

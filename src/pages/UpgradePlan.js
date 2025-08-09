@@ -6,6 +6,7 @@ import UserSubscriptionService from '../api/UserSubscriptionService';
 import PaymentService from '../api/PaymentService';
 import authService from '../api/AuthService';
 import AdminPageLayout from '../components/layout/AdminPageLayout';
+import { checkAuthAndRedirect } from '../utils/authUtils';
 
 const PageContainer = styled.div`
   padding: 24px;
@@ -541,6 +542,11 @@ const PricingPage = () => {
   const subscriptionPlanService = new SubscriptionPlanService();
   const userSubscriptionService = new UserSubscriptionService();
   const user = authService.getUser();
+
+  // Check authentication on component mount
+  useEffect(() => {
+    checkAuthAndRedirect('/login', true);
+  }, []);
 
   const fetchData = async () => {
     try {

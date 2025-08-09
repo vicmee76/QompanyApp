@@ -30,7 +30,6 @@ class ChatService {
       });
       clearTimeout(timeout);
       const data = await response.json();
-      console.log(data);
       if (data) {
         return {
             ok: data.success === true,

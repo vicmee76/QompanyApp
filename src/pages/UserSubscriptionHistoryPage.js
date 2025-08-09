@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import UserSubscriptionService from '../api/UserSubscriptionService';
 import authService from '../api/AuthService';
 import AdminPageLayout from '../components/layout/AdminPageLayout';
+import { checkAuthAndRedirect } from '../utils/authUtils';
 
 const PageContainer = styled.div`
   width: 100%;
@@ -300,6 +301,11 @@ const UserSubscriptionHistoryPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
+
+  // Check authentication on component mount
+  useEffect(() => {
+    checkAuthAndRedirect('/login', true);
+  }, []);
 
   useEffect(() => {
     const fetchSubscriptionHistory = async () => {

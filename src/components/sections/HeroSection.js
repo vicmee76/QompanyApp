@@ -11,6 +11,21 @@ const HeroContainer = styled.section`
   align-items: center;
   justify-content: center;
   background: none;
+  
+  @media (max-width: 768px) {
+    min-height: calc(100vh - 80px);
+    padding: 60px 0 0 0;
+  }
+  
+  @media (max-width: 480px) {
+    min-height: calc(100vh - 60px);
+    padding: 40px 0 0 0;
+  }
+  
+  @media (max-width: 360px) {
+    min-height: calc(100vh - 50px);
+    padding: 30px 0 0 0;
+  }
 `;
 
 const HeroContent = styled.div`
@@ -20,6 +35,22 @@ const HeroContent = styled.div`
   flex-direction: column;
   align-items: center;
   gap: ${components.heroSection.spacing === 'medium' ? spacing.medium : spacing.large};
+  padding: 0 24px;
+  
+  @media (max-width: 768px) {
+    padding: 0 20px;
+    gap: 32px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 0 16px;
+    gap: 24px;
+  }
+  
+  @media (max-width: 360px) {
+    padding: 0 12px;
+    gap: 20px;
+  }
 `;
 
 const Headline = styled.h1`
@@ -28,14 +59,36 @@ const Headline = styled.h1`
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.2;
+  
+  @media (max-width: 768px) {
+    margin-bottom: 12px;
+  }
+  
+  @media (max-width: 480px) {
+    margin-bottom: 8px;
+    text-align: center;
+  }
 `;
 
 const Subtext = styled.p`
-  font-size: 18px;
+  font-size: clamp(16px, 2.5vw, 18px);
   color: #666;
   max-width: 500px;
   margin: 0 auto 32px;
   line-height: 1.6;
+  
+  @media (max-width: 768px) {
+    margin: 0 auto 24px;
+    max-width: 400px;
+  }
+  
+  @media (max-width: 480px) {
+    margin: 0 auto 20px;
+    max-width: 100%;
+    text-align: center;
+  }
 `;
 
 
@@ -48,7 +101,6 @@ const HeroSection = () => {
             <Headline style={{ 
               color: '#111', 
               fontWeight: 800, 
-              fontSize: '2.8rem', 
               WebkitTextFillColor: 'initial', 
               background: 'none', 
               WebkitBackgroundClip: 'initial',

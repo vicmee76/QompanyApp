@@ -6,6 +6,7 @@ import companyService from '../api/CompanyService';
 import authService from '../api/AuthService';
 import UserSubscriptionService from '../api/UserSubscriptionService';
 import UserPageLayout from '../components/layout/UserPageLayout';
+import { checkAuthAndRedirect } from '../utils/authUtils';
 // Remove SVG imports and define inline icon components
 const PlusCircleIcon = (props) => (
   <svg viewBox="0 0 24 24" fill="none" width={props.size || 24} height={props.size || 24} {...props}>
@@ -37,6 +38,24 @@ const ContentCard = styled.div`
   width: 100%;
   margin-left: auto;
   margin-right: auto;
+  
+  @media (max-width: 768px) {
+    padding: 24px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    max-width: 100%;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 16px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+  }
+  
+  @media (max-width: 320px) {
+    padding: 12px;
+    margin-bottom: 8px;
+  }
 `;
 
 const FormTitle = styled.h1`
@@ -44,6 +63,14 @@ const FormTitle = styled.h1`
   font-weight: 700;
   color: rgb(20 38 69);
   margin-bottom: 8px;
+  
+  @media (max-width: 768px) {
+    font-size: 16px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 15px;
+  }
 `;
 
 const FormSubtitle = styled.p`
@@ -52,12 +79,38 @@ const FormSubtitle = styled.p`
   margin-bottom: 18px;
   line-height: 1.6;
   padding-left: 18px;
+  
   ul {
     margin: 0;
     padding-left: 18px;
   }
+  
   li {
     margin-bottom: 6px;
+  }
+  
+  @media (max-width: 768px) {
+    font-size: 12px;
+    padding-left: 12px;
+    margin-bottom: 16px;
+    
+    ul {
+      padding-left: 12px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 11px;
+    padding-left: 8px;
+    margin-bottom: 12px;
+    
+    ul {
+      padding-left: 8px;
+    }
+    
+    li {
+      margin-bottom: 4px;
+    }
   }
 `;
 
@@ -65,6 +118,14 @@ const Form = styled.form`
   display: flex;
   flex-direction: column;
   gap: 16px;
+  
+  @media (max-width: 768px) {
+    gap: 12px;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 10px;
+  }
 `;
 
 
@@ -78,8 +139,32 @@ const PrimaryButton = styled.button`
   border: none;
   cursor: pointer;
   transition: background-color 0.3s ease;
-  &:hover { background-color: rgb(20, 38, 69); }
-  &:disabled { background-color: #9ca3af; cursor: not-allowed; }
+  min-height: 44px; /* Ensure touch-friendly minimum size */
+  width: 100%;
+  
+  &:hover { 
+    background-color: rgb(20, 38, 69); 
+  }
+  
+  &:disabled { 
+    background-color: #9ca3af; 
+    cursor: not-allowed; 
+  }
+  
+  @media (max-width: 768px) {
+    height: 44px;
+    font-size: 13px;
+  }
+  
+  @media (max-width: 480px) {
+    height: 40px;
+    font-size: 12px;
+  }
+  
+  @media (max-width: 320px) {
+    height: 38px;
+    font-size: 11px;
+  }
 `;
 
 
@@ -92,6 +177,15 @@ const FileUploadCard = styled.div`
   max-width: 700px;
   width: 100%;
   font-family: 'Inter', sans-serif;
+  
+  @media (max-width: 768px) {
+    padding: 16px;
+    border-radius: 8px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 12px;
+  }
 `;
 
 const Dropzone = styled.div`
@@ -108,9 +202,43 @@ const Dropzone = styled.div`
   cursor: pointer;
   background: #fff;
   transition: border-color 0.2s;
+  padding: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  
   &:hover {
     border-color: #FF5722;
     color: #FF5722;
+  }
+  
+  @media (max-width: 768px) {
+    height: 120px;
+    font-size: 13px;
+    padding: 12px;
+    min-height: 120px;
+  }
+  
+  @media (max-width: 480px) {
+    height: 100px;
+    font-size: 12px;
+    padding: 8px;
+    min-height: 100px;
+    
+    /* Make text more readable on small screens */
+    > div:first-child {
+      font-weight: 500;
+    }
+  }
+  
+  @media (max-width: 320px) {
+    height: 90px;
+    font-size: 11px;
+    padding: 6px;
+    min-height: 90px;
+    
+    > div {
+      line-height: 1.3;
+    }
   }
 `;
 
@@ -120,27 +248,99 @@ const UploadedFileItem = styled.div`
   border-radius: 8px;
   padding: 12px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   background: #FAFAFA;
+  
+  @media (max-width: 768px) {
+    margin-top: 12px;
+    padding: 12px;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  @media (max-width: 480px) {
+    margin-top: 8px;
+    padding: 10px;
+    gap: 8px;
+  }
 `;
 
 const FileInfo = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
+  
+  @media (max-width: 768px) {
+    gap: 8px;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 6px;
+  }
+`;
+
+const FileNameRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  
+  @media (max-width: 768px) {
+    gap: 8px;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 6px;
+  }
+`;
+
+const FileMetaRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  
+  @media (max-width: 768px) {
+    margin-left: 0;
+    padding-left: 28px; /* Align with icon + gap */
+  }
+  
+  @media (max-width: 480px) {
+    padding-left: 26px; /* Adjust for smaller icon */
+    gap: 6px;
+  }
 `;
 
 const FileName = styled.span`
   color: #333;
   font-size: 15px;
   font-family: 'Inter', sans-serif;
+  word-break: break-word;
+  
+  @media (max-width: 768px) {
+    font-size: 14px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 13px;
+  }
 `;
 
 const FileMeta = styled.span`
   color: #888;
   font-size: 13px;
-  margin-left: 8px;
+  
+  @media (max-width: 768px) {
+    font-size: 12px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 11px;
+  }
 `;
 
 const RemoveButton = styled.button`
@@ -153,23 +353,52 @@ const RemoveButton = styled.button`
   align-items: center;
   gap: 4px;
   margin-left: 12px;
+  min-height: 44px; /* Touch-friendly */
+  padding: 8px;
+  border-radius: 4px;
+  
   &:hover {
     color: #FF5722;
+    background-color: rgba(255, 87, 34, 0.1);
+  }
+  
+  @media (max-width: 768px) {
+    margin-left: 8px;
+    align-self: flex-end;
+    min-height: 40px;
+    padding: 6px;
+  }
+  
+  @media (max-width: 480px) {
+    margin-left: 0;
+    align-self: flex-start;
+    min-height: 36px;
+    padding: 4px;
+    font-size: 14px;
   }
 `;
 
 // Custom wide container for Upload Knowledge Base page
 const UploadKBContainer = styled.div`
-  max-width: 1600px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
+  
+  @media (max-width: 768px) {
+    padding: 0 20px;
+    max-width: 100%;
+  }
   
   @media (max-width: 640px) {
     padding: 0 16px;
   }
   
-  @media (max-width: 768px) {
-    padding: 0 20px;
+  @media (max-width: 480px) {
+    padding: 0 12px;
+  }
+  
+  @media (max-width: 320px) {
+    padding: 0 8px;
   }
 `;
 
@@ -181,9 +410,24 @@ const UploadKBLayout = styled.div`
   width: 100%;
   margin-left: ${props => props.isAdmin ? '130px' : '0'};
   transition: margin-left 0.3s ease;
+  overflow-x: hidden; /* Prevent horizontal scroll */
+  
+  @media (max-width: 1024px) {
+    margin-left: 0;
+    padding-top: 70px;
+  }
   
   @media (max-width: 768px) {
     margin-left: 0;
+    padding-top: 60px;
+  }
+  
+  @media (max-width: 480px) {
+    padding-top: 50px;
+  }
+  
+  @media (max-width: 320px) {
+    padding-top: 40px;
   }
 `;
 
@@ -198,6 +442,11 @@ const UploadKnowledgeBasePage = () => {
   const [userSubscription, setUserSubscription] = useState(null);
   const [loadingSubscription, setLoadingSubscription] = useState(true);
   const [maxFileSizeMB, setMaxFileSizeMB] = useState(7); // Default fallback
+
+  // Check authentication on component mount
+  useEffect(() => {
+    checkAuthAndRedirect('/login', true);
+  }, []);
 
   // Fetch user subscription to get max document size
   useEffect(() => {
@@ -325,10 +574,14 @@ const UploadKnowledgeBasePage = () => {
                 <>
                   <UploadedFileItem>
                     <FileInfo>
-                      <AttachmentIcon style={{ color: '#FF5722', fontSize: 20 }} />
-                      <FileName>{file.name}</FileName>
-                      <FileMeta>{file.type.replace('application/', '.')}</FileMeta>
-                      <FileMeta>{(file.size / 1024 / 1024).toFixed(2)} MB</FileMeta>
+                      <FileNameRow>
+                        <AttachmentIcon style={{ color: '#FF5722', fontSize: 20 }} />
+                        <FileName>{file.name}</FileName>
+                      </FileNameRow>
+                      <FileMetaRow>
+                        <FileMeta>{file.type.replace('application/', '.')}</FileMeta>
+                        <FileMeta>{(file.size / 1024 / 1024).toFixed(2)} MB</FileMeta>
+                      </FileMetaRow>
                     </FileInfo>
                     <RemoveButton type="button" onClick={() => setFile(null)} title="Remove file">
                       <TrashIcon style={{ fontSize: 18 }} />
@@ -336,7 +589,11 @@ const UploadKnowledgeBasePage = () => {
                   </UploadedFileItem>
                 </>
               )}
-              <PrimaryButton type="submit" disabled={loading || !file} style={{ marginTop: 24 }}>
+              <PrimaryButton 
+                type="submit" 
+                disabled={loading || !file} 
+                style={{ marginTop: 24 }}
+              >
                 {loading ? 'Uploading...' : 'Upload'}
               </PrimaryButton>
             </Form>

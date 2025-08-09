@@ -6,6 +6,7 @@ class UserSubscriptionService {
         this.createUserSubscriptionURL = process.env.REACT_APP_QOMPANY_API_CREATE_USER_SUBSCRIPTION_URL;
         this.getActiveUserSubscriptionURL = process.env.REACT_APP_QOMPANY_API_GET_ACTIVE_USER_SUBSCRIPTION_URL;
         this.getSubscriptionByUserIdURL = process.env.REACT_APP_QOMPANY_API_GET_SUBSCRIPTION_BY_USER_ID_URL;
+        this.cancelUserSubscriptionURL = process.env.REACT_APP_QOMPANY_API_CANCEL_USER_SUBSCRIPTION_URL;
     }
 
     // Get authorization headers
@@ -54,7 +55,6 @@ class UserSubscriptionService {
                 };
             }
         } catch (error) {
-            console.error('Error creating user subscription:', error);
             return {
                 ok: false,
                 status: 500,
@@ -93,7 +93,6 @@ class UserSubscriptionService {
                 };
             }
         } catch (error) {
-            console.error('Error getting active user subscription:', error);
             return {
                 ok: false,
                 status: 500,
@@ -112,8 +111,6 @@ class UserSubscriptionService {
             });
 
             const data = await response.json();
-
-            console.log( "data", data);
             if (data.result) {
                 return {
                     ok: data.result.success === true,
@@ -134,12 +131,49 @@ class UserSubscriptionService {
                 };
             }
         } catch (error) {
-            console.error('Error getting user subscription history:', error);
             return {
                 ok: false,
                 status: 500,
                 data: null,
                 message: 'Network error occurred while getting user subscription history'
+            };
+        }
+    }
+
+    // Cancel user subscription
+    async cancelUserSubscription(userId) {
+        try {
+            const response = await fetch(`${this.baseURL}${this.cancelUserSubscriptionURL}/${userId}`, {
+                method: 'PUT',
+                headers: await this.getAuthHeaders()
+            });
+
+            const data = await response.json();
+            if (data.result) {
+                return {
+                    ok: data.result.success === true,
+                    data: {
+                        message: data.result.message,
+                        code: data.result.code,
+                        data: data.result.data
+                    }
+                };
+            } else {
+                return {
+                    ok: false,
+                    data: {
+                        message: 'Invalid response format',
+                        code: 500,
+                        data: null
+                    }
+                };
+            }
+        } catch (error) {
+            return {
+                ok: false,
+                status: 500,
+                data: null,
+                message: 'Network error occurred while cancelling user subscription'
             };
         }
     }

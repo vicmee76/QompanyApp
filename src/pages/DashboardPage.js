@@ -6,30 +6,45 @@ import companyService from '../api/CompanyService';
 import { FaComments } from 'react-icons/fa';
 import chatService from '../api/ChatService';
 import UserSubscriptionService from '../api/UserSubscriptionService';
-import UserPageLayout from '../components/layout/UserPageLayout';
+import { checkAuthAndRedirect } from '../utils/authUtils';
+import Modal from '../components/ui/Modal';
+import Snackbar from '../components/ui/Snackbar';
 // Simple icon components for meta row
 const GlobeIcon = () => <span role="img" aria-label="globe">🌍</span>;
 const UserIcon = () => <span role="img" aria-label="user">👤</span>;
 
 const CompanyListWrapper = styled.div`
-  padding: 16px;
+
   font-family: 'Inter', sans-serif;
 `;
 
 const UploadButton = styled.button`
-  margin-top: 8px;
+  margin-top: 12px;
   background: ${props => props.disabled ? '#9ca3af' : '#3B82F6'};
   color: #fff;
   border: none;
   border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 12px;
+  padding: 8px 16px;
+  font-size: 13px;
   font-weight: 500;
-  height: 28px;
   cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
   transition: background 0.2s;
+  min-height: 32px;
+  
   &:hover {
     background: ${props => props.disabled ? '#9ca3af' : '#2563eb'};
+  }
+  
+  @media (max-width: 768px) {
+    padding: 6px 14px;
+    font-size: 12px;
+    min-height: 30px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 5px 12px;
+    font-size: 11px;
+    min-height: 28px;
   }
 `;
 
@@ -58,6 +73,23 @@ const CompanyCard = styled.div`
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     background: #F1F9FF;
   }
+  
+  @media (max-width: 768px) {
+    padding: 14px;
+    margin-bottom: 24px;
+    border-radius: 10px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+  }
+  
+  @media (max-width: 360px) {
+    padding: 10px;
+    margin-bottom: 16px;
+  }
 `;
 
 const ChatCount = styled.div`
@@ -70,9 +102,20 @@ const ChatCount = styled.div`
   box-shadow: 0 1px 2px rgba(0,0,0,0.04);
   cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
   transition: background 0.2s;
+  
   &:hover {
     background: ${props => props.disabled ? '#9ca3af' : '#065f46'};
     text-decoration: ${props => props.disabled ? 'none' : 'underline'};
+  }
+  
+  @media (max-width: 600px) {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 11px;
+    padding: 3px 6px;
   }
 `;
 
@@ -86,6 +129,21 @@ const CompanyName = styled.span`
   font-weight: bold;
   font-size: 16px;
   color: #111827;
+  word-wrap: break-word;
+  line-height: 1.3;
+  
+  @media (max-width: 768px) {
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  
+  @media (max-width: 360px) {
+    font-size: 13px;
+  }
 `;
 
 
@@ -97,6 +155,23 @@ const MetaRow = styled.div`
   font-size: 13px;
   color: #4B5563;
   margin-top: 10px;
+  
+  @media (max-width: 768px) {
+    gap: 10px;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 8px;
+    font-size: 11px;
+    margin-top: 6px;
+  }
+  
+  @media (max-width: 360px) {
+    gap: 6px;
+    font-size: 10px;
+  }
 `;
 
 const IconText = styled.span`
@@ -119,12 +194,40 @@ const ActionRow = styled.div`
   }
 `;
 
+const DocumentLinkGroup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  
+  @media (max-width: 600px) {
+    align-self: flex-start;
+    margin-bottom: 8px;
+  }
+  
+  @media (max-width: 480px) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px;
+  }
+`;
+
 const WelcomeRow = styled.div`
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 24px;
+  
+  @media (max-width: 768px) {
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 16px;
+    margin-bottom: 16px;
+  }
 `;
 
 const WelcomeSection = styled.div`
@@ -137,12 +240,28 @@ const WelcomeSection = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+  
+  @media (max-width: 768px) {
+    padding: 24px;
+    gap: 20px;
+  }
+  
   @media (max-width: 600px) {
     flex-direction: column;
     align-items: center;
     text-align: center;
     gap: 16px;
-    padding: 20px 8px;
+    padding: 20px 16px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 18px 12px;
+    gap: 14px;
+  }
+  
+  @media (max-width: 360px) {
+    padding: 16px 10px;
+    gap: 12px;
   }
 `;
 
@@ -155,12 +274,40 @@ const WelcomeTitle = styled.h2`
   font-weight: 700;
   color: #111827;
   margin-bottom: 8px;
+  
+  @media (max-width: 768px) {
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  
+  @media (max-width: 360px) {
+    font-size: 18px;
+  }
 `;
 
 const WelcomeSubtitle = styled.p`
   font-size: 16px;
   color: #6b7280;
   margin-bottom: 0;
+  line-height: 1.5;
+  
+  @media (max-width: 768px) {
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  
+  @media (max-width: 360px) {
+    font-size: 13px;
+  }
 `;
 
 const CreateCompanyButton = styled.button`
@@ -176,13 +323,24 @@ const CreateCompanyButton = styled.button`
   box-shadow: ${props => props.disabled ? 'none' : '0 2px 8px rgba(8, 129, 255, 0.08)'};
   transition: background 0.2s;
   margin-left: 32px;
+  
+  &:hover {
+    background-color: ${props => props.disabled ? '#9ca3af' : 'rgb(20, 38, 69)'};
+  }
+  
+  @media (max-width: 768px) {
+    height: 44px;
+    font-size: 15px;
+    padding: 0 24px;
+  }
+  
   @media (max-width: 600px) {
     margin-left: 0;
     width: 100%;
     max-width: 320px;
-  }
-  &:hover {
-    background-color: ${props => props.disabled ? '#9ca3af' : 'rgb(20, 38, 69)'};
+    height: 42px;
+    font-size: 14px;
+    padding: 0 20px;
   }
 `;
 
@@ -194,6 +352,15 @@ const ContentGrid = styled.div`
   
   @media (max-width: 1024px) {
     grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  @media (max-width: 768px) {
+    gap: 16px;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 12px;
   }
 `;
 
@@ -203,6 +370,23 @@ const ContentCard = styled.div`
   padding: 32px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   margin-bottom: 24px;
+  
+  @media (max-width: 768px) {
+    padding: 24px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 20px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+  }
+  
+  @media (max-width: 360px) {
+    padding: 16px;
+    margin-bottom: 12px;
+  }
 `;
 
 const CardTitle = styled.h3`
@@ -210,6 +394,21 @@ const CardTitle = styled.h3`
   font-weight: 600;
   color: #111827;
   margin-bottom: 16px;
+  
+  @media (max-width: 768px) {
+    font-size: 17px;
+    margin-bottom: 14px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  
+  @media (max-width: 360px) {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
 `;
 
 const EmptyStateContainer = styled.div`
@@ -249,6 +448,16 @@ const EmptyStateTitle = styled.h3`
   @media (max-width: 768px) {
     font-size: 18px;
   }
+  
+  @media (max-width: 480px) {
+    font-size: 16px;
+    margin: 0 0 6px 0;
+  }
+  
+  @media (max-width: 360px) {
+    font-size: 15px;
+    margin: 0 0 4px 0;
+  }
 `;
 
 const EmptyStateMessage = styled.p`
@@ -257,10 +466,25 @@ const EmptyStateMessage = styled.p`
   margin: 0 0 24px 0;
   line-height: 1.5;
   max-width: 400px;
+  text-align: center;
   
   @media (max-width: 768px) {
     font-size: 13px;
     margin-bottom: 20px;
+    max-width: 350px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 12px;
+    margin-bottom: 16px;
+    max-width: 300px;
+    line-height: 1.4;
+  }
+  
+  @media (max-width: 360px) {
+    font-size: 11px;
+    margin-bottom: 14px;
+    max-width: 250px;
   }
 `;
 
@@ -275,6 +499,7 @@ const EmptyStateButton = styled.button`
   cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
   transition: all 0.2s ease;
   box-shadow: ${props => props.disabled ? 'none' : '0 2px 4px rgba(8, 129, 255, 0.1)'};
+  min-height: 48px;
   
   &:hover {
     background: ${props => props.disabled ? '#9ca3af' : 'rgb(20, 38, 69)'};
@@ -284,6 +509,13 @@ const EmptyStateButton = styled.button`
   @media (max-width: 768px) {
     padding: 10px 20px;
     font-size: 13px;
+    min-height: 44px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 8px 16px;
+    font-size: 12px;
+    min-height: 42px;
   }
 `;
 
@@ -309,21 +541,48 @@ const DocIcon = () => (
   </svg>
 );
 
-const ChangeDocButton = styled.button`
-  margin-top: 6px;
-  margin-left: 10px;
-  background: ${props => props.disabled ? '#9ca3af' : 'rgb(8, 129, 255)'};
-  color: #fff;
+const EditIcon = ({ size = 16, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+    <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+  </svg>
+);
+
+const ChangeDocIcon = styled.button`
+  margin-left: 8px;
+  background: transparent;
   border: none;
-  border-radius: 6px;
-  padding: 3px 10px;
-  font-size: 13px;
-  height: 24px;
-  font-weight: 500;
+  padding: 4px;
   cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
-  transition: background 0.2s;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  
   &:hover {
-    background: ${props => props.disabled ? '#9ca3af' : 'rgb(20, 38, 69)'};
+    background: ${props => props.disabled ? 'transparent' : 'rgba(0, 0, 0, 0.05)'};
+    transform: ${props => props.disabled ? 'none' : 'scale(1.1)'};
+  }
+  
+  &:disabled {
+    opacity: 0.4;
+  }
+  
+  @media (max-width: 600px) {
+    margin-left: 6px;
+    padding: 6px;
+    min-height: 28px;
+    min-width: 28px;
+  }
+  
+  @media (max-width: 480px) {
+    margin-left: 4px;
+    padding: 4px;
+    min-height: 26px;
+    min-width: 26px;
   }
 `;
 
@@ -342,10 +601,25 @@ const ChatIconButton = styled.a`
   cursor: pointer;
   position: relative;
   transition: background 0.2s;
+  
   &:hover {
     background: rgb(8, 129, 255);
   }
+  
   text-decoration: none;
+  
+  @media (max-width: 600px) {
+    margin-left: 0;
+    width: 30px;
+    height: 26px;
+    font-size: 14px;
+  }
+  
+  @media (max-width: 480px) {
+    width: 28px;
+    height: 24px;
+    font-size: 13px;
+  }
 `;
 
 const UpgradeSubscriptionButton = styled.button`
@@ -359,9 +633,104 @@ const UpgradeSubscriptionButton = styled.button`
   cursor: pointer;
   transition: background 0.2s;
   margin-top: 12px;
+  min-height: 32px;
+  
   &:hover {
     background: rgb(20, 38, 69);
   }
+  
+  &:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 6px 14px;
+    font-size: 12px;
+    min-height: 30px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 5px 12px;
+    font-size: 11px;
+    min-height: 28px;
+  }
+`;
+
+const CancelSubscriptionButton = styled.button`
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 12px;
+  min-height: 32px;
+  
+  &:hover {
+    background: #dc2626;
+  }
+  
+  &:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 6px 14px;
+    font-size: 12px;
+    min-height: 30px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 5px 12px;
+    font-size: 11px;
+    min-height: 28px;
+  }
+`;
+
+const SubscriptionBadge = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 12px;
+  
+  ${props => {
+    if (props.status === 'cancelled') {
+      return `
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+      `;
+    } else if (props.status === 'active') {
+      return `
+        background: #f0fdf4;
+        color: #16a34a;
+        border: 1px solid #bbf7d0;
+      `;
+    } else {
+      return `
+        background: #f3f4f6;
+        color: #6b7280;
+        border: 1px solid #d1d5db;
+      `;
+    }
+  }}
+`;
+
+const BadgeIcon = styled.span`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
 `;
 
 const Tooltip = styled.div`
@@ -392,11 +761,26 @@ const ChatActionsRow = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
+  
   @media (max-width: 600px) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+    display: none; /* Hide in title row on mobile */
+  }
+`;
+
+const MobileChatActionsRow = styled.div`
+  display: none;
+  
+  @media (max-width: 600px) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-top: 8px;
+    padding-left: 0;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 6px;
+    margin-top: 6px;
   }
 `;
 
@@ -406,12 +790,20 @@ const DashboardContainer = styled.div`
   margin: 0 auto;
   padding: 0 24px;
   
+  @media (max-width: 768px) {
+    padding: 0 20px;
+  }
+  
   @media (max-width: 640px) {
     padding: 0 16px;
   }
   
-  @media (max-width: 768px) {
-    padding: 0 20px;
+  @media (max-width: 480px) {
+    padding: 0 12px;
+  }
+  
+  @media (max-width: 360px) {
+    padding: 0 8px;
   }
 `;
 
@@ -421,11 +813,20 @@ const DashboardLayout = styled.div`
   min-height: 100vh;
   background: #f8f9fa;
   width: 100%;
-  margin-left: ${props => props.isAdmin ? '130px' : '0'};
+  margin-left: ${props => props.isAdmin ? '280px' : '0'};
   transition: margin-left 0.3s ease;
   
   @media (max-width: 768px) {
     margin-left: 0;
+    padding-top: 24px;
+  }
+  
+  @media (max-width: 480px) {
+    padding-top: 20px;
+  }
+  
+  @media (max-width: 360px) {
+    padding-top: 16px;
   }
 `;
 
@@ -434,6 +835,11 @@ const DashboardPage = () => {
   const location = useLocation();
   useEffect(() => {
     document.title = 'Qompany - Dashboard';
+  }, []);
+
+  // Check authentication on component mount
+  useEffect(() => {
+    checkAuthAndRedirect('/login', true);
   }, []);
 
   const user = authService.getUser();
@@ -447,6 +853,9 @@ const DashboardPage = () => {
   const [userSubscription, setUserSubscription] = React.useState(null);
   const [loadingSubscription, setLoadingSubscription] = React.useState(true);
   const [subscriptionError, setSubscriptionError] = React.useState('');
+  const [cancellingSubscription, setCancellingSubscription] = React.useState(false);
+  const [showCancelModal, setShowCancelModal] = React.useState(false);
+  const [snackbar, setSnackbar] = React.useState({ show: false, message: '', type: 'info' });
 
   useEffect(() => {
     const fetchCompanies = async () => {
@@ -498,7 +907,6 @@ const DashboardPage = () => {
     if (location.state?.action === 'upgrade' && location.state?.selectedPlanId) {
       // Here you can handle the upgrade flow
       // For now, we'll just clear the state and show a message
-      console.log('Upgrade requested for plan:', location.state.selectedPlanId);
       // Clear the navigation state
       navigate(location.pathname, { replace: true });
     }
@@ -514,8 +922,6 @@ const DashboardPage = () => {
         if (!company._id) return;
         try {
           const res = await chatService.countChatsByCompanyId(company._id);
-
-          console.log(company._id, res);
           
           // Check if response is successful and count is a valid number
           if (res.ok && typeof res.data.count === 'number') {
@@ -570,12 +976,74 @@ const DashboardPage = () => {
     return '';
   };
 
+  // Helper function to check if user has a free plan
+  const isFreePlan = () => {
+    if (!userSubscription || !userSubscription.subscriptionPlanId) {
+      return false;
+    }
+    
+    const planName = userSubscription.subscriptionPlanId.subscriptionPlanName?.toLowerCase() || '';
+    const planPrice = userSubscription.subscriptionPlanId.price || 0;
+    
+    // Check if plan is free by name or price
+    return planName.includes('free') || planPrice === 0;
+  };
+
   const handleUploadKB = (companyId) => {
     navigate(`/upload-knowledge-base/${companyId}`);
   };
 
   const handleUpgradeSubscription = () => {
     navigate('/upgrade-plan');
+  };
+
+  const handleCancelSubscription = () => {
+    if (!userSubscription || !user?.userId) return;
+    setShowCancelModal(true);
+  };
+
+  const confirmCancelSubscription = async () => {
+    setCancellingSubscription(true);
+    try {
+      const userSubscriptionService = new UserSubscriptionService();
+      const response = await userSubscriptionService.cancelUserSubscription(user?.userId); 
+      
+      if (response.ok) {
+        // Update subscription to cancelled
+        setUserSubscription(prev => prev ? { ...prev, isCancelled: true } : null);
+        setShowCancelModal(false);
+        setSnackbar({ 
+          show: true, 
+          message: 'Your subscription has been cancelled successfully. We will send you an email with the details.', 
+          type: 'success' 
+        });
+      } else {
+        setSnackbar({ 
+          show: true, 
+          message: 'Failed to cancel subscription. Please try again or contact support.', 
+          type: 'error' 
+        });
+      }
+    } catch (error) {
+      console.error('Error cancelling subscription:', error);
+      setSnackbar({ 
+        show: true, 
+        message: 'An error occurred while cancelling your subscription. Please try again.', 
+        type: 'error' 
+      });
+    } finally {
+      setCancellingSubscription(false);
+    }
+  };
+
+  const handleCancelModalClose = () => {
+    if (!cancellingSubscription) {
+      setShowCancelModal(false);
+    }
+  };
+
+  const handleSnackbarClose = () => {
+    setSnackbar(prev => ({ ...prev, show: false }));
   };
 
   return (
@@ -673,14 +1141,21 @@ const DashboardPage = () => {
                     <br></br>
                     {/* Unified action/document row */}
                     <ActionRow>
-                      {/* Document Link with Icon */}
+                      {/* Document Link with Icon and Edit Button */}
                       {typeof company.docPaths === 'string' && company.docPaths.trim() !== '' && (
-                        <>
+                        <DocumentLinkGroup>
                           {company.docPaths.toLowerCase().endsWith('.pdf') ? <PdfIcon /> : (company.docPaths.toLowerCase().endsWith('.doc') || company.docPaths.toLowerCase().endsWith('.docx')) ? <DocIcon /> : null}
                           <DocLink href={company.docPaths} target="_blank" rel="noopener noreferrer">
                             {company.companyName + ' Knowledge Base'}
                           </DocLink>
-                        </>
+                          <ChangeDocIcon 
+                            onClick={() => handleUploadKB(company._id)}
+                            disabled={!userSubscription}
+                            title={!userSubscription ? 'Active subscription required to change documents' : 'Change Document'}
+                          >
+                            <EditIcon size={18} color={!userSubscription ? '#9ca3af' : '#6b7280'} />
+                          </ChangeDocIcon>
+                        </DocumentLinkGroup>
                       )}
                       {/* Upload Button (if no doc) */}
                       {company.docPaths == null && (
@@ -692,19 +1167,28 @@ const DashboardPage = () => {
                           Upload Knowledge Base
                         </UploadButton>
                       )}
-                      {/* Change Document Button (if doc exists) */}
-                      {typeof company.docPaths === 'string' && company.docPaths.trim() !== '' && (
-                        <ChangeDocButton 
-                          onClick={() => handleUploadKB(company._id)}
-                          disabled={!userSubscription}
-                          title={!userSubscription ? 'Active subscription required to change documents' : ''}
-                        >
-                          Change Document
-                        </ChangeDocButton>
-                      )}
-                      {/* Chat Icon Button (if doc and chatUrl exist) */}
-                     
                     </ActionRow>
+                    
+                    {/* Mobile Chat Actions - shown below DocumentLinkGroup on mobile */}
+                    <MobileChatActionsRow>
+                      <ChatCount 
+                        onClick={() => !userSubscription ? null : navigate(`/company-chats/${company._id}`)}
+                        disabled={!userSubscription}
+                        title={!userSubscription ? 'Active subscription required to view chats' : ''}
+                      >
+                        {chatCounts[company._id] === undefined ? '...' : chatCounts[company._id]} Questions
+                      </ChatCount>
+                      {company.chatUrl && typeof company.docPaths === 'string' && company.docPaths.trim() !== '' && (
+                        <ChatIconButton href={company.chatUrl} target="_blank" rel="noopener noreferrer">
+                          <FaComments />
+                          <Tooltip>
+                            Open a chat with your company AI assistant. Ask questions and get instant answers about this company.
+                            <br></br>
+                            You can add this on your website, so that your customers can chat with your AI assistant.
+                          </Tooltip>
+                        </ChatIconButton>
+                      )}
+                    </MobileChatActionsRow>
                    
                   </CompanyCard>
                 ))
@@ -761,13 +1245,16 @@ const DashboardPage = () => {
               ) : userSubscription ? (
                 <div>
                   {userSubscription.subscriptionPlanId && (
-                    <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500', color: '#111827', marginBottom: '4px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '500', color: '#111827', marginBottom: '4px' }}>
                        {userSubscription.subscriptionPlanId.subscriptionPlanName || 'N/A'}
                     </div>
                   )}
-                 
-                  {userSubscription.createdAt && (
-                    <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500', color: '#111827', marginBottom: '4px' }}>
+                  {userSubscription.isCancelled ? (
+                    <div style={{ fontSize: '12px', fontWeight: '500', color: '#dc2626', marginBottom: '4px' }}>
+                      Ends: {new Date(userSubscription.subscriptionEndDate).toLocaleDateString()}
+                    </div>
+                  ) : userSubscription.createdAt && (
+                    <div style={{ fontSize: '12px', fontWeight: '500', color: '#111827', marginBottom: '4px' }}>
                       Ends: {new Date(userSubscription.subscriptionEndDate).toLocaleDateString()}
                     </div>
                   )}
@@ -776,17 +1263,79 @@ const DashboardPage = () => {
                 <div style={{ fontSize: '14px', color: '#6b7280' }}>No active subscription</div>
               )}
               
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                <UpgradeSubscriptionButton onClick={handleUpgradeSubscription}>
-                  {userSubscription ? 'Upgrade Subscription' : 'Get Subscription'}
-                </UpgradeSubscriptionButton>
-                
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                {userSubscription && userSubscription.isCancelled ? (
+                  <SubscriptionBadge status="cancelled">
+                    <BadgeIcon>⚠️</BadgeIcon>
+                    Subscription Cancelled
+                  </SubscriptionBadge>
+                ) : userSubscription && !userSubscription.isCancelled && !isFreePlan() ? (
+                  <CancelSubscriptionButton 
+                    onClick={handleCancelSubscription}
+                    disabled={cancellingSubscription}
+                  >
+                    {cancellingSubscription ? 'Cancelling...' : 'Cancel Subscription'}
+                  </CancelSubscriptionButton>
+                ) : (
+                  <UpgradeSubscriptionButton 
+                    onClick={handleUpgradeSubscription}
+                    disabled={loadingSubscription}
+                  >
+                    {loadingSubscription ? 'Loading...' : 
+                     !userSubscription ? 'Get Subscription' :
+                     isFreePlan() ? 'Upgrade Subscription' : 'Upgrade Subscription'}
+                  </UpgradeSubscriptionButton>
+                )}
               </div>
             </div>
           </ContentCard>
         </ContentGrid>
 
       </DashboardContainer>
+
+      {/* Cancel Subscription Modal */}
+      <Modal
+        isOpen={showCancelModal}
+        onClose={handleCancelModalClose}
+        title="Cancel Subscription"
+        description="Are you sure you want to cancel your subscription?"
+        onConfirm={confirmCancelSubscription}
+        onCancel={handleCancelModalClose}
+        confirmText="Yes, Cancel"
+        cancelText="Keep Subscription"
+        isLoading={cancellingSubscription}
+        showCloseButton={!cancellingSubscription}
+      >
+        <div style={{ margin: '16px 0' }}>
+          <p style={{ 
+            color: '#ef4444', 
+            fontSize: '14px', 
+            lineHeight: '1.5',
+            margin: '0 0 12px 0',
+            fontWeight: '500'
+          }}>
+            ⚠️ This action cannot be undone
+          </p>
+          <p style={{ 
+            color: '#6b7280', 
+            fontSize: '14px', 
+            lineHeight: '1.5',
+            margin: '0'
+          }}>
+            You will lose access to premium features at the end of your current billing period.
+          </p>
+        </div>
+        
+      </Modal>
+
+      {/* Snackbar for notifications */}
+      <Snackbar
+        message={snackbar.message}
+        type={snackbar.type}
+        isVisible={snackbar.show}
+        onClose={handleSnackbarClose}
+        autoHideDuration={5000}
+      />
     </DashboardLayout>
   );
 };

@@ -19,9 +19,6 @@ class CompanyService {
 
     const token = await authService.getValidAccessToken();
 
-    console.log('Making API call to:', url);
-    console.log('Payload:', { ...payload });
-
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
 
@@ -113,7 +110,6 @@ class CompanyService {
         };
       }
     } catch (error) {
-      console.error('CompanyService.uploadKnowledgeBase error:', error);
       return {
         ok: false,
         data: {
@@ -144,7 +140,6 @@ class CompanyService {
         },
       });
       const data = await response.json();
-      console.log('API Response:', data);
       if (data.result) {
         return {
           ok: data.result.success === true,
@@ -165,7 +160,6 @@ class CompanyService {
         };
       }
     } catch (error) {
-      console.error('CompanyService.getCompaniesByUserId error:', error);
       return {
         ok: false,
         data: {
@@ -196,7 +190,6 @@ class CompanyService {
       });
       clearTimeout(timeout);
       const data = await response.json();
-      console.log('API Response:', data);
       if (data.result) {
         return {
           ok: data.result.success === true,

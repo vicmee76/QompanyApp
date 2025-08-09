@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import PaymentService from '../api/PaymentService';
 import UserSubscriptionService from '../api/UserSubscriptionService';
 import authService from '../api/AuthService';
 import AdminPageLayout from '../components/layout/AdminPageLayout';
+import { checkAuthAndRedirect } from '../utils/authUtils';
 
 const PageContainer = styled.div`
   display: flex;
@@ -151,20 +152,38 @@ const VerifyPaymentPage = () => {
     const [errorDetails, setErrorDetails] = useState('');
     const [selectedPlan, setSelectedPlan] = useState(null);
     const [paymentReference, setPaymentReference] = useState('');
+    const isVerifyingRef = useRef(false);
+    const hasVerifiedRef = useRef(false);
+
+    // Check authentication on component mount
+    useEffect(() => {
+        checkAuthAndRedirect('/login', true);
+    }, []);
 
     useEffect(() => {
+        // Prevent multiple verifications using refs for immediate check
+        if (isVerifyingRef.current || hasVerifiedRef.current) {
+            return;
+        }
+        
+        // Get URL parameters once and store them
+        const trxref = searchParams.get('trxref');
+        const reference = searchParams.get('reference');
+        
+        // Early return if no parameters
+        if (!trxref && !reference) {
+            setVerificationStatus('error');
+            setVerificationMessage('Missing payment reference parameters');
+            setErrorDetails('No trxref or reference parameter found in the URL');
+            hasVerifiedRef.current = true;
+            return;
+        }
+        
         const verifyPayment = async () => {
+            // Set verification flag immediately to prevent concurrent calls
+            isVerifyingRef.current = true;
+            
             try {
-                const trxref = searchParams.get('trxref');
-                const reference = searchParams.get('reference');
-
-                if (!trxref && !reference) {
-                    setVerificationStatus('error');
-                    setVerificationMessage('Missing payment reference parameters');
-                    setErrorDetails('No trxref or reference parameter found in the URL');
-                    return;
-                }
-
                 // Use trxref if available, otherwise use reference
                 const referenceToUse = trxref || reference;
                 setPaymentReference(referenceToUse);
@@ -212,16 +231,23 @@ const VerifyPaymentPage = () => {
                     setVerificationMessage('Payment verification failed');
                     setErrorDetails('Your payment is pending. Please wait for it to be confirmed, if it is not confirmed within 10 minutes, please contact support.');
                 }
+                
+                // Mark as verified to prevent multiple executions
+                hasVerifiedRef.current = true;
             } catch (error) {
                 console.error('Payment verification error:', error);
                 setVerificationStatus('error');
                 setVerificationMessage('Payment verification failed');
                 setErrorDetails(error.message || 'Network error occurred during verification');
+                hasVerifiedRef.current = true;
+            } finally {
+                // Reset the verifying flag
+                isVerifyingRef.current = false;
             }
         };
 
         verifyPayment();
-    }, [searchParams]);
+    }, []); // Empty dependency array - run only once
 
     const handleGoToDashboard = () => {
         navigate('/dashboard');

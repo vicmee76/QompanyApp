@@ -24,7 +24,6 @@ class SubscriptionPlanService {
     url.searchParams.append('page', page.toString());
     url.searchParams.append('limit', limit.toString());
     
-    console.log('Making API call to:', url.toString());
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
@@ -41,7 +40,6 @@ class SubscriptionPlanService {
       clearTimeout(timeout);
       
       const data = await response.json();
-      console.log('Response data:', data);
       
       // Handle the specific API response structure
       if (data.result) {
@@ -93,8 +91,6 @@ class SubscriptionPlanService {
     
     const token = await authService.getValidAccessToken();
     
-    console.log('Making API call to:', url);
-    console.log('Payload:', payload);
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
@@ -113,7 +109,6 @@ class SubscriptionPlanService {
       clearTimeout(timeout);
       
       const data = await response.json();
-      console.log('Response data:', data);
       
       if (data.result) {
         return { 
@@ -156,9 +151,6 @@ class SubscriptionPlanService {
     
     const token = await authService.getValidAccessToken();
     
-    console.log('Making API call to:', url);
-    console.log('Payload:', requestPayload);
-
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
 
@@ -176,7 +168,6 @@ class SubscriptionPlanService {
       clearTimeout(timeout);
       
       const data = await response.json();
-      console.log('Response data:', data);
       
       if (data.result) {
         return { 
@@ -215,7 +206,6 @@ class SubscriptionPlanService {
   async deleteSubscriptionPlan(planId) {
     const url = `${this.baseUrl}${this.deletePlanPath}${planId}`;
     const token = await authService.getValidAccessToken();
-    console.log('Making API call to:', url);
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
@@ -233,7 +223,6 @@ class SubscriptionPlanService {
       clearTimeout(timeout);
       
       const data = await response.json();
-      console.log('Response data:', data);
       
       if (data.result) {
         return { 
@@ -273,8 +262,6 @@ class SubscriptionPlanService {
     const url = new URL(`${this.baseUrl}${this.getPlanByIdPath}`);
     url.searchParams.append('planId', planId);
     
-    console.log('Making API call to:', url.toString());
-
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
 
@@ -290,7 +277,6 @@ class SubscriptionPlanService {
       clearTimeout(timeout);
       
       const data = await response.json();
-      console.log('Response data:', data);
       
       if (data.result) {
         return { 
