@@ -9,13 +9,24 @@ import UserSubscriptionService from '../api/UserSubscriptionService';
 import { checkAuthAndRedirect } from '../utils/authUtils';
 import Modal from '../components/ui/Modal';
 import Snackbar from '../components/ui/Snackbar';
+import Container from '../components/ui/Container';
 // Simple icon components for meta row
 const GlobeIcon = () => <span role="img" aria-label="globe">🌍</span>;
 const UserIcon = () => <span role="img" aria-label="user">👤</span>;
 
 const CompanyListWrapper = styled.div`
-
+  padding: 8px 0;
   font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+  width: 100%;
+  
+  @media (max-width: 768px) {
+    padding: 6px 0;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 4px 0;
+  }
 `;
 
 const UploadButton = styled.button`
@@ -349,6 +360,8 @@ const ContentGrid = styled.div`
   display: grid;
   grid-template-columns: 3fr 1fr;
   gap: 24px;
+  box-sizing: border-box;
+  width: 100%;
   
   @media (max-width: 1024px) {
     grid-template-columns: 1fr;
@@ -370,6 +383,8 @@ const ContentCard = styled.div`
   padding: 32px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   margin-bottom: 24px;
+  box-sizing: border-box;
+  width: 100%;
   
   @media (max-width: 768px) {
     padding: 24px;
@@ -784,49 +799,20 @@ const MobileChatActionsRow = styled.div`
   }
 `;
 
-// Custom wide container for Dashboard
-const DashboardContainer = styled.div`
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 24px;
-  
-  @media (max-width: 768px) {
-    padding: 0 20px;
-  }
-  
-  @media (max-width: 640px) {
-    padding: 0 16px;
-  }
-  
-  @media (max-width: 480px) {
-    padding: 0 12px;
-  }
-  
-  @media (max-width: 360px) {
-    padding: 0 8px;
-  }
-`;
-
-// Custom Dashboard Layout that bypasses Container width constraint
-const DashboardLayout = styled.div`
+const PageContainer = styled.div`
   padding-top: 30px;
   min-height: 100vh;
   background: #f8f9fa;
   width: 100%;
-  margin-left: ${props => props.isAdmin ? '280px' : '0'};
-  transition: margin-left 0.3s ease;
+  box-sizing: border-box;
+  overflow-x: hidden;
   
   @media (max-width: 768px) {
-    margin-left: 0;
     padding-top: 24px;
   }
   
   @media (max-width: 480px) {
     padding-top: 20px;
-  }
-  
-  @media (max-width: 360px) {
-    padding-top: 16px;
   }
 `;
 
@@ -1047,8 +1033,8 @@ const DashboardPage = () => {
   };
 
   return (
-    <DashboardLayout isAdmin={userRole === 'admin'}>
-      <DashboardContainer>
+    <PageContainer>
+      <Container>
         <WelcomeRow>
           <WelcomeSection>
             <WelcomeText>
@@ -1153,7 +1139,7 @@ const DashboardPage = () => {
                             disabled={!userSubscription}
                             title={!userSubscription ? 'Active subscription required to change documents' : 'Change Document'}
                           >
-                            <EditIcon size={18} color={!userSubscription ? '#9ca3af' : '#6b7280'} />
+                            <EditIcon size={18} color={!userSubscription ? '#9ca3af' : 'rgb(20, 38, 69)'} />
                           </ChangeDocIcon>
                         </DocumentLinkGroup>
                       )}
@@ -1291,8 +1277,6 @@ const DashboardPage = () => {
           </ContentCard>
         </ContentGrid>
 
-      </DashboardContainer>
-
       {/* Cancel Subscription Modal */}
       <Modal
         isOpen={showCancelModal}
@@ -1336,7 +1320,8 @@ const DashboardPage = () => {
         onClose={handleSnackbarClose}
         autoHideDuration={5000}
       />
-    </DashboardLayout>
+      </Container>
+    </PageContainer>
   );
 };
 

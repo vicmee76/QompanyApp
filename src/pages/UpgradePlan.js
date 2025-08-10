@@ -12,7 +12,14 @@ const PageContainer = styled.div`
   padding: 24px;
   margin: 0 auto;
   width: 100%;
-  margin-left: 100px;
+  
+  @media (max-width: 768px) {
+    padding: 20px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 16px;
+  }
 `;
 
 const WelcomeRow = styled.div`
@@ -73,11 +80,17 @@ const WelcomeSubtitle = styled.p`
 
 const ContentCard = styled.div`
   border-radius: 12px;
+  padding: 32px;
   margin-bottom: 24px;
   
   @media (max-width: 768px) {
     padding: 20px;
     margin-bottom: 16px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 16px;
+    margin-bottom: 12px;
   }
 `;
 
@@ -140,6 +153,11 @@ const PlansGrid = styled.div`
     gap: 16px;
     margin-top: 16px;
   }
+  
+  @media (max-width: 480px) {
+    gap: 12px;
+    margin-top: 12px;
+  }
 `;
 
 const PlanCard = styled.div`
@@ -168,7 +186,14 @@ const PlanCard = styled.div`
   
   @media (max-width: 768px) {
     padding: 16px;
-    min-height: 350px;
+    min-height: 320px;
+    border-radius: 8px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 12px;
+    min-height: 280px;
+    border-radius: 6px;
   }
 `;
 
@@ -226,7 +251,11 @@ const PlanPrice = styled.div`
   gap: 4px;
   
   @media (max-width: 768px) {
-    font-size: 24px;
+    font-size: 18px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 16px;
   }
 `;
 
@@ -234,6 +263,14 @@ const PlanBillingCycle = styled.span`
   font-size: 16px;
   color: #6b7280;
   font-weight: 400;
+  
+  @media (max-width: 768px) {
+    font-size: 14px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 12px;
+  }
 `;
 
 const PlanDescription = styled.p`
@@ -292,8 +329,10 @@ const PlanActions = styled.div`
   padding-top: 16px;
   
   @media (max-width: 768px) {
-    flex-direction: column;
+    flex-direction: row;
     gap: 8px;
+    justify-content: space-between;
+    padding-top: 12px;
   }
 `;
 
@@ -315,14 +354,23 @@ const ActionButton = styled.button`
   }
   
   &.upgrade {
-    background: rgb(8, 129, 255);
+    background: rgb(20, 38, 69);
     color: white;
     &:hover { background: rgb(20, 38, 69); }
   }
   
   @media (max-width: 768px) {
-    padding: 12px 16px;
-    font-size: 16px;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 4px;
+    min-height: 36px;
+    height: auto;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 6px 10px;
+    font-size: 11px;
+    min-height: 32px;
   }
 `;
 
@@ -390,10 +438,18 @@ const ModalHeader = styled.div`
 `;
 
 const ModalTitle = styled.h2`
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 600;
   color: #111827;
   margin: 0;
+  
+  @media (max-width: 768px) {
+    font-size: 18px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 16px;
+  }
 `;
 
 const CloseButton = styled.button`
@@ -420,8 +476,14 @@ const ModalActions = styled.div`
   border-top: 1px solid #e5e7eb;
   
   @media (max-width: 768px) {
-    flex-direction: column;
+    flex-direction: row;
     gap: 8px;
+    justify-content: space-between;
+  }
+  
+  @media (max-width: 480px) {
+    flex-direction: row;
+    gap: 6px;
   }
 `;
 
@@ -434,9 +496,20 @@ const CancelButton = styled.button`
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
+  flex: 1;
   
   &:hover {
     background: #f9fafb;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 8px 12px;
+    font-size: 12px;
   }
 `;
 
@@ -450,14 +523,25 @@ const PayNowButton = styled.button`
   font-weight: 500;
   cursor: pointer;
   position: relative;
+  flex: 1;
   
   &:hover {
-    background:  rgb(20, 38, 69);
+    background: rgb(20, 38, 69);
   }
   
   &:disabled {
     background: #9ca3af;
     cursor: not-allowed;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 8px 12px;
+    font-size: 12px;
   }
 `;
 
@@ -931,7 +1015,7 @@ const PricingPage = () => {
                 marginBottom: '16px'
               }}>
                 <h3 style={{
-                  fontSize: '24px',
+                  fontSize: '20px',
                   fontWeight: '700',
                   color: '#111827',
                   margin: '0'
@@ -939,7 +1023,7 @@ const PricingPage = () => {
                   {formatPrice(selectedPlan.price)}
                 </h3>
                 <span style={{
-                  fontSize: '16px',
+                  fontSize: '14px',
                   color: '#6b7280',
                   fontWeight: '400'
                 }}>

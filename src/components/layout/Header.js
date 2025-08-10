@@ -20,6 +20,9 @@ const HeaderContainer = styled.header`
   border-bottom: ${props => props.scrolled ? '1px solid rgba(224, 224, 224, 0.8)' : '1px solid #e0e0e0'};
   box-shadow: ${props => props.scrolled ? '0 4px 20px rgba(0, 0, 0, 0.1)' : '0 2px 4px rgba(0, 0, 0, 0.1)'};
   transition: all 0.3s ease;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: visible; /* Allow mobile menu to be visible */
   
   @media (max-width: 768px) {
     padding: 16px 0;
@@ -38,6 +41,8 @@ const HeaderContent = styled.div`
   max-width: 100%;
   margin: 0 auto;
   width: 100%;
+  box-sizing: border-box;
+  position: relative;
   
   @media (max-width: 768px) {
     padding: 0 24px;
@@ -191,6 +196,9 @@ const MobileMenu = styled.div`
   background: white;
   border-bottom: 1px solid #e0e0e0;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  z-index: 1001;
+  width: 100%;
+  box-sizing: border-box;
   
   @media (max-width: 768px) {
     display: ${props => props.open ? 'block' : 'none'};

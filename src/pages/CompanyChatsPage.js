@@ -83,6 +83,61 @@ const WelcomeSubtitle = styled.p`
   margin-bottom: 0;
 `;
 
+const ChatsHeaderSection = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 8px;
+  }
+`;
+
+const SubscriptionInfo = styled.div`
+  background: rgb(20, 38, 69);
+  color: lightgray;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+  font-size: 15px;
+  min-width: fit-content;
+  
+  @media (max-width: 768px) {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 13px;
+    padding: 5px 8px;
+  }
+`;
+
+const TotalChatsInfo = styled.div`
+  font-size: 16px;
+  font-weight: 600;
+  color: rgb(50, 51, 52);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  
+  @media (max-width: 768px) {
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 14px;
+  }
+`;
+
 
 
 const CardGrid = styled.div`
@@ -635,38 +690,23 @@ const CompanyChatsPage = () => {
       )}
     </FilterCard>
     <div className="container" style={{  margin: '0 auto', padding: 24 }}>
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 12,
-      }}>
+      <ChatsHeaderSection>
         {userSubscription && (
-          <div style={{
-            background: 'rgb(20, 38, 69)',
-            color: 'lightgray',
-            padding: '8px 12px',
-            borderRadius: '6px',
-            border: '1px solid #e9ecef',
-            fontSize: '15px',
-          }}>
+          <SubscriptionInfo>
             <span style={{ fontWeight: '600', color: 'white' }}>
               {userSubscription.subscriptionPlanId?.subscriptionPlanName} Plan
             </span>
             {' • '}
             Max Questions listing: {getMaxQuestionListing()}
-          </div>
+          </SubscriptionInfo>
         )}
-        <div style={{
-          fontSize: 16,
-          fontWeight: 600,
-          color: 'rgb(50, 51, 52)',
-          letterSpacing: 0.2,
-        }}>
+        <TotalChatsInfo>
           Total Chats: {total}
-        </div>
-      </div>
+        </TotalChatsInfo>
+      </ChatsHeaderSection>
+
       <br></br>
+      
       {loading && <div>Loading chats...</div>}
       {error && <div style={{ color: 'red', marginBottom: 16 }}>{error}</div>}
       {!loading && !error && <ChatsCardGrid chats={chats} onCardClick={setModalChat} />}

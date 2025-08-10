@@ -153,6 +153,11 @@ const PlansGrid = styled.div`
     gap: 16px;
     margin-top: 16px;
   }
+  
+  @media (max-width: 480px) {
+    gap: 12px;
+    margin-top: 12px;
+  }
 `;
 
 const PlanCard = styled.div`
@@ -174,7 +179,14 @@ const PlanCard = styled.div`
   
   @media (max-width: 768px) {
     padding: 16px;
-    min-height: 350px;
+    min-height: 320px;
+    border-radius: 8px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 12px;
+    min-height: 280px;
+    border-radius: 6px;
   }
 `;
 
@@ -227,7 +239,11 @@ const PlanPrice = styled.div`
   gap: 4px;
   
   @media (max-width: 768px) {
-    font-size: 24px;
+    font-size: 18px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 16px;
   }
 `;
 
@@ -235,6 +251,14 @@ const PlanBillingCycle = styled.span`
   font-size: 16px;
   color: #6b7280;
   font-weight: 400;
+  
+  @media (max-width: 768px) {
+    font-size: 14px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 12px;
+  }
 `;
 
 const PlanDescription = styled.p`
@@ -290,11 +314,13 @@ const PlanActions = styled.div`
   gap: 12px;
   margin-top: auto;
   border-top: 1px solid #f3f4f6;
+  padding-top: 16px;
   
   @media (max-width: 768px) {
-    flex-direction: column;
+    flex-direction: row;
     gap: 8px;
-    padding-top: 16px;
+    justify-content: space-between;
+    padding-top: 12px;
   }
 `;
 
@@ -306,22 +332,31 @@ const ActionButton = styled.button`
   cursor: pointer;
   transition: all 0.2s ease;
   border: none;
+  flex: 1;
   
   &.edit {
-    background: black;
+    background: rgb(20, 38, 69);
     color: white;
     &:hover { background: #2563eb; }
   }
   
   &.delete {
-    background: black;
+    background: rgb(20, 38, 69);;
     color: white;
     &:hover { background: #dc2626; }
   }
   
   @media (max-width: 768px) {
-    padding: 12px 16px;
-    font-size: 16px;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 4px;
+    min-height: 36px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 6px 10px;
+    font-size: 11px;
+    min-height: 32px;
   }
 `;
 
@@ -1446,7 +1481,15 @@ const AdminSubscriptionPlansPage = () => {
       <ContentCard>
         <ContentHeader>
           <ContentTitle>Subscription Plans</ContentTitle>
-          <ActionButton className="edit" style={{ background: 'rgb(8, 129, 255)' }} onClick={() => setShowCreateModal(true)}>
+          <ActionButton 
+            className="edit" 
+            style={{ 
+              background: 'rgb(8, 129, 255)',
+              flex: 'none',
+              whiteSpace: 'nowrap'
+            }} 
+            onClick={() => setShowCreateModal(true)}
+          >
             + Create Plan
           </ActionButton>
         </ContentHeader>

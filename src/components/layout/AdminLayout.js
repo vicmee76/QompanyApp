@@ -15,11 +15,16 @@ const LayoutContainer = styled.div`
 const AdminLayout = ({ children }) => {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const isDashboardRoute = location.pathname === '/dashboard';
+  const isUpgradePlanRoute = location.pathname === '/upgrade-plan';
   const userRole = authService.getUserRole();
   const isAdmin = userRole === 'admin';
 
+  // Apply sidebar margin for admin routes, dashboard, and upgrade plan when user is admin
+  const shouldApplyMargin = isAdmin && (isAdminRoute || isDashboardRoute || isUpgradePlanRoute);
+
   return (
-    <LayoutContainer isAdminRoute={isAdminRoute && isAdmin}>
+    <LayoutContainer isAdminRoute={shouldApplyMargin}>
       {children}
     </LayoutContainer>
   );
