@@ -389,7 +389,7 @@ const Header = () => {
           ) : (
             <Nav style={{ gap: '50px' }}>
               <NavLink href="/dashboard">Dashboard</NavLink>
-              <NavLink href="#pricing">Analytics</NavLink>
+              {/* <NavLink href="#pricing">Analytics</NavLink> */}
               <NavLink href="/subscription-history">Subscriptions</NavLink> 
             </Nav>
           )}
@@ -441,9 +441,9 @@ const Header = () => {
               <MobileNavLink href="/dashboard" onClick={() => handleMobileNavClick('/dashboard')}>
                 Dashboard
               </MobileNavLink>
-              <MobileNavLink href="#pricing" onClick={() => handleMobileNavClick('#pricing')}>
+              {/* <MobileNavLink href="#pricing" onClick={() => handleMobileNavClick('#pricing')}>
                 Analytics
-              </MobileNavLink>
+              </MobileNavLink> */}
               <MobileNavLink href="/subscription-history" onClick={() => handleMobileNavClick('/subscription-history')}>
                 Subscriptions
               </MobileNavLink>

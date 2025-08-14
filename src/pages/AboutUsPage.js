@@ -15,6 +15,14 @@ const PageWrapper = styled.div`
   align-items: center;
   justify-content: center;
   padding: 24px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  @media (max-width: 768px) {
+    padding: 16px;
+  }
+  @media (max-width: 480px) {
+    padding: 12px;
+  }
 `;
 
 const CenteredContent = styled.div`
@@ -25,6 +33,17 @@ const CenteredContent = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 32px;
+  box-sizing: border-box;
+  @media (max-width: 768px) {
+    gap: 24px;
+    max-width: calc(100vw - 32px);
+    width: calc(100vw - 32px);
+  }
+  @media (max-width: 480px) {
+    gap: 20px;
+    max-width: calc(100vw - 24px);
+    width: calc(100vw - 24px);
+  }
 `;
 
 const HeaderBar = styled.div`
@@ -39,8 +58,12 @@ const HeaderBar = styled.div`
   justify-content: space-between;
   padding: 18px 32px 18px 32px;
   box-sizing: border-box;
-  @media (max-width: 600px) {
-    padding: 10px 10px 10px 10px;
+  overflow-x: hidden;
+  @media (max-width: 768px) {
+    padding: 12px 20px;
+  }
+  @media (max-width: 480px) {
+    padding: 10px 16px;
   }
 `;
 
@@ -49,8 +72,11 @@ const CompanyNameCorner = styled.div`
   font-weight: 600;
   color:rgb(8, 129, 255);
   letter-spacing: 0.01em;
-  @media (max-width: 600px) {
-    font-size: 1.2rem;
+  @media (max-width: 768px) {
+    font-size: 1.3rem;
+  }
+  @media (max-width: 480px) {
+    font-size: 1.1rem;
   }
 `;
 
@@ -67,6 +93,18 @@ const SearchCard = styled.div`
   align-items: center;
   gap: 16px;
   transition: bottom 0.3s;
+  box-sizing: border-box;
+  @media (max-width: 768px) {
+    padding: 16px;
+    gap: 12px;
+    max-width: calc(100vw - 32px);
+  }
+  @media (max-width: 480px) {
+    padding: 12px;
+    gap: 10px;
+    border-radius: 12px;
+    max-width: calc(100vw - 24px);
+  }
   ${({ atBase }) => atBase && `
     position: fixed;
     left: 50%;
@@ -77,6 +115,23 @@ const SearchCard = styled.div`
     z-index: 101;
     border: 1px solid rgb(173, 173, 173);
     box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+    width: calc(100vw - 32px);
+    max-width: 800px;
+    @media (max-width: 768px) {
+      bottom: 60px;
+      left: 16px;
+      right: 16px;
+      transform: none;
+      width: calc(100vw - 32px);
+      max-width: none;
+    }
+    @media (max-width: 480px) {
+      bottom: 50px;
+      left: 12px;
+      right: 12px;
+      border-radius: 12px;
+      width: calc(100vw - 24px);
+    }
   `}
 `;
 
@@ -88,6 +143,12 @@ const SearchInputWrapper = styled.div`
   padding: 0 12px;
   display: flex;
   flex-direction: column;
+  @media (max-width: 768px) {
+    padding: 0 10px;
+  }
+  @media (max-width: 480px) {
+    padding: 0 8px;
+  }
 `;
 
 const SearchInput = styled.textarea`
@@ -103,6 +164,15 @@ const SearchInput = styled.textarea`
   line-height: 1.5;
   overflow: hidden;
   box-sizing: border-box;
+  @media (max-width: 768px) {
+    font-size: 12px;
+    padding: 12px 0 44px 0;
+  }
+  @media (max-width: 480px) {
+    font-size: 12px;
+    padding: 10px 0 40px 0;
+    line-height: 1.4;
+  }
   &::placeholder {
     color: #7A7A7A;
   }
@@ -118,6 +188,18 @@ const ChatArea = styled.div`
   padding: 0 0 8px 0;
   position: relative;
   min-height: 120px;
+  box-sizing: border-box;
+  @media (max-width: 768px) {
+    gap: 16px;
+    max-width: calc(100vw - 32px);
+    margin: 0 auto 24px auto;
+  }
+  @media (max-width: 480px) {
+    gap: 20px;
+    min-height: 100px;
+    max-width: calc(100vw - 24px);
+    margin: 0 auto 32px auto;
+  }
   ${({ atBase }) => atBase && `
     position: fixed;
     top: 64px; /* header height */
@@ -132,6 +214,24 @@ const ChatArea = styled.div`
     overflow-y: auto;
     padding-bottom: 5%;
     padding-top: 2%;
+    @media (max-width: 768px) {
+      top: 56px;
+      bottom: 160px;
+      max-height: calc(100vh - 56px - 160px);
+      left: 16px;
+      right: 16px;
+      width: calc(100vw - 32px);
+      padding-bottom: 1%;
+    }
+    @media (max-width: 480px) {
+      top: 52px;
+      bottom: 140px;
+      max-height: calc(100vh - 52px - 140px);
+      left: 12px;
+      right: 12px;
+      width: calc(100vw - 24px);
+      padding: 0 4px 10% 4px;
+    }
   `}
 `;
 
@@ -139,6 +239,12 @@ const ChatMessageRow = styled.div`
   display: flex;
   justify-content: ${({ isUser }) => (isUser ? 'flex-end' : 'flex-start')};
   margin-top: ${({ isResponseGap }) => (isResponseGap ? '20px' : '0')};
+  @media (max-width: 768px) {
+    margin-top: ${({ isResponseGap }) => (isResponseGap ? '24px' : '0')};
+  }
+  @media (max-width: 480px) {
+    margin-top: ${({ isResponseGap }) => (isResponseGap ? '28px' : '0')};
+  }
 `;
 
 const ChatBubble = styled.div`
@@ -152,6 +258,18 @@ const ChatBubble = styled.div`
   color: #222;
   margin-bottom: 2px;
   word-break: break-word;
+  @media (max-width: 768px) {
+    width: ${({ isUser }) => (isUser ? '75%' : '100%')};
+    padding: 10px 16px;
+    line-height: 28px;
+  }
+  @media (max-width: 480px) {
+    width: ${({ isUser }) => (isUser ? '80%' : '100%')};
+    padding: 8px 14px;
+    line-height: 26px;
+    font-size: 12px;
+    border-radius: 16px;
+  }
 `;
 
 const SearchButton = styled.button`
@@ -171,8 +289,23 @@ const SearchButton = styled.button`
   cursor: pointer;
   transition: background 0.2s;
   margin-left: 8px;
+  z-index: 102;
   &:hover {
     background: rgb(20, 38, 69);
+  }
+  @media (max-width: 768px) {
+    right: 18px;
+    bottom: 7px;
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+  @media (max-width: 480px) {
+    right: 16px;
+    bottom: 6px;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
   }
 `;
 
@@ -182,6 +315,14 @@ const Footer = styled.footer`
   font-size: 12px;
   color: #9A9A9A;
   margin-top: 32px;
+  @media (max-width: 768px) {
+    margin-top: 24px;
+    font-size: 11px;
+  }
+  @media (max-width: 480px) {
+    margin-top: 20px;
+    font-size: 10px;
+  }
 `;
 
 const TopRightFooter = styled.div`
@@ -192,8 +333,11 @@ const TopRightFooter = styled.div`
     text-decoration: none;
     font-weight: 600;
   }
-  @media (max-width: 600px) {
-    font-size: 12px;
+  @media (max-width: 768px) {
+    font-size: 13px;
+  }
+  @media (max-width: 480px) {
+    font-size: 11px;
   }
 `;
 
@@ -208,7 +352,17 @@ const InfoFooter = styled.footer`
   color: #9A9A9A;
   background: #fff;
   padding: 12px 0 12px 0;
-  z-index: 300;
+  z-index: 100;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  @media (max-width: 768px) {
+    font-size: 11px;
+    padding: 10px 0;
+  }
+  @media (max-width: 480px) {
+    font-size: 10px;
+    padding: 8px 0;
+  }
 `;
 
 const SuggestionsRow = styled.div`
@@ -217,6 +371,14 @@ const SuggestionsRow = styled.div`
   gap: 10px;
   justify-content: center;
   margin: 16px 0 0 0;
+  @media (max-width: 768px) {
+    gap: 8px;
+    margin: 12px 0 0 0;
+  }
+  @media (max-width: 480px) {
+    gap: 6px;
+    margin: 10px 0 0 0;
+  }
 `;
 
 const SuggestionButton = styled.button`
@@ -233,12 +395,26 @@ const SuggestionButton = styled.button`
     background: rgb(8, 129, 255);
     color: #fff;
   }
+  @media (max-width: 768px) {
+    padding: 6px 16px;
+    font-size: 13px;
+  }
+  @media (max-width: 480px) {
+    padding: 5px 14px;
+    font-size: 12px;
+  }
 `;
 
 const ResponseRow = styled.div`
   display: flex;
   align-items: flex-start;
   width: 100%;
+  @media (max-width: 768px) {
+    margin-top: 8px;
+  }
+  @media (max-width: 480px) {
+    margin-top: 12px;
+  }
 `;
 
 const Avatar = styled.img`
@@ -259,6 +435,15 @@ const ThinkingBubble = styled.div`
   margin-bottom: 2px;
   padding: 12px 18px;
   border-radius: 18px;
+  @media (max-width: 768px) {
+    padding: 10px 16px;
+    font-size: 12px;
+  }
+  @media (max-width: 480px) {
+    padding: 8px 14px;
+    font-size: 11px;
+    border-radius: 16px;
+  }
 `;
 
 const pulse = keyframes`
@@ -304,6 +489,28 @@ const CopyTooltip = styled.span`
   border-radius: 6px;
   padding: 2px 8px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  @media (max-width: 480px) {
+    font-size: 11px;
+    padding: 1px 6px;
+  }
+`;
+
+const CharacterCounter = styled.div`
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  color: ${props => props.length >= 1000 ? 'red' : '#888'};
+  margin-top: 2px;
+  margin-bottom: -12px;
+  padding-right: 8px;
+  @media (max-width: 768px) {
+    font-size: 11px;
+    margin-bottom: -10px;
+  }
+  @media (max-width: 480px) {
+    font-size: 10px;
+    margin-bottom: -8px;
+  }
 `;
 
 const CopyRow = styled.div`
@@ -399,12 +606,14 @@ const AboutUsPage = () => {
       setInputValue('');
       setThinking(true);
       try {
+
         const sessionId = sessionGuidRef.current;
         const result = await chatService.createChat({
           companyId,
           sessionId,
           chatMessage: message
         });
+
         setThinking(false);
         let responseText = 'Sorry, no response.';
         if (result.ok && result.data && result.data.data && typeof result.data.data === 'string') {
@@ -462,9 +671,12 @@ const AboutUsPage = () => {
 
   useEffect(() => {
     const originalOverflow = document.body.style.overflow;
+    const originalOverflowX = document.body.style.overflowX;
     document.body.style.overflow = 'hidden';
+    document.body.style.overflowX = 'hidden';
     return () => {
       document.body.style.overflow = originalOverflow;
+      document.body.style.overflowX = originalOverflowX;
     };
   }, []);
 
@@ -546,17 +758,9 @@ const AboutUsPage = () => {
                   }
                 }}
               />
-              <div style={{
-                width: '100%',
-                textAlign: 'left',
-                fontSize: '12px',
-                color: inputValue.length >= 1000 ? 'red' : '#888',
-                marginTop: '2px',
-                marginBottom: '-12px',
-                paddingRight: '8px'
-              }}>
+              <CharacterCounter length={inputValue.length}>
                 {inputValue.length}/1000
-              </div>
+              </CharacterCounter>
               <SearchButton aria-label="Send" type="submit">
                 <FaPaperPlane />
               </SearchButton>
