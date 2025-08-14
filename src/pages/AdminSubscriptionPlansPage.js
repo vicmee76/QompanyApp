@@ -19,7 +19,7 @@ const ContentHeader = styled.div`
 `;
 
 const ContentTitle = styled.h2`
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 600;
   color: #111827;
   margin: 0;
@@ -166,18 +166,12 @@ const PlanCard = styled.div`
   background: white;
   border-radius: 12px;
   padding: 24px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   border: 1px solid #e5e7eb;
   transition: all 0.2s ease;
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 400px;
-  
-  &:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-    transform: translateY(-2px);
-  }
   
   @media (max-width: 768px) {
     padding: 16px;
@@ -212,7 +206,7 @@ const PlanHeader = styled.div`
 `;
 
 const PlanName = styled.h3`
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
   color: #111827;
   margin: 0;
@@ -1663,6 +1657,8 @@ const AdminSubscriptionPlansPage = () => {
             + Create Plan
           </ActionButton>
         </ContentHeader>
+
+        <br />
 
         {loading && (
           <LoadingState>
