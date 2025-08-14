@@ -503,6 +503,183 @@ const ChatsCardGrid = ({ chats, onCardClick }) => (
   </CardGrid>
 );
 
+// Skeleton Loading Components
+const SkeletonPulse = styled.div`
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+  
+  @keyframes pulse {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+`;
+
+const SkeletonChatCard = styled.div`
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid rgb(141, 195, 253);
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  justify-content: space-between;
+`;
+
+const SkeletonCardHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+`;
+
+const SkeletonCategory = styled(SkeletonPulse)`
+  height: 12px;
+  width: 60px;
+  border-radius: 2px;
+`;
+
+const SkeletonResponseTime = styled(SkeletonPulse)`
+  height: 12px;
+  width: 50px;
+  border-radius: 2px;
+`;
+
+const SkeletonTitle = styled(SkeletonPulse)`
+  height: 16px;
+  width: 100%;
+  margin-bottom: 16px;
+`;
+
+const SkeletonCardFooter = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+const SkeletonFooterInfo = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`;
+
+const SkeletonFooterLabel = styled(SkeletonPulse)`
+  height: 10px;
+  width: 40px;
+`;
+
+const SkeletonFooterValue = styled(SkeletonPulse)`
+  height: 14px;
+  width: 80px;
+`;
+
+const SkeletonButton = styled(SkeletonPulse)`
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  margin-left: 8px;
+`;
+
+const SkeletonFilterCard = styled.div`
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(8, 129, 255, 0.07);
+  padding: 24px 20px 18px 20px;
+  margin-bottom: 32px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+`;
+
+const SkeletonFilterTitle = styled(SkeletonPulse)`
+  height: 20px;
+  width: 120px;
+  margin-bottom: 14px;
+`;
+
+const SkeletonFilterBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+  align-items: center;
+`;
+
+const SkeletonFilterButton = styled(SkeletonPulse)`
+  height: 32px;
+  width: 80px;
+  border-radius: 20px;
+`;
+
+const SkeletonHeaderSection = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+`;
+
+const SkeletonSubscriptionInfo = styled(SkeletonPulse)`
+  height: 40px;
+  width: 200px;
+  border-radius: 6px;
+`;
+
+const SkeletonTotalChatsInfo = styled(SkeletonPulse)`
+  height: 20px;
+  width: 120px;
+`;
+
+const ChatCardSkeleton = () => (
+  <SkeletonChatCard>
+    <SkeletonCardHeader>
+      <SkeletonCategory />
+      <SkeletonResponseTime />
+    </SkeletonCardHeader>
+    
+    <SkeletonTitle />
+    <SkeletonTitle style={{ width: '80%' }} />
+    <SkeletonTitle style={{ width: '60%' }} />
+    
+    <SkeletonCardFooter>
+      <SkeletonFooterInfo>
+        <SkeletonFooterLabel />
+        <SkeletonFooterValue />
+      </SkeletonFooterInfo>
+      <SkeletonButton />
+    </SkeletonCardFooter>
+  </SkeletonChatCard>
+);
+
+const FilterSkeleton = () => (
+  <SkeletonFilterCard>
+    <SkeletonFilterTitle />
+    <SkeletonFilterBar>
+      <SkeletonFilterButton />
+      <SkeletonFilterButton />
+      <SkeletonFilterButton />
+      <SkeletonFilterButton />
+      <SkeletonFilterButton />
+      <SkeletonFilterButton />
+    </SkeletonFilterBar>
+  </SkeletonFilterCard>
+);
+
+const HeaderSkeleton = () => (
+  <SkeletonHeaderSection>
+    <SkeletonSubscriptionInfo />
+    <SkeletonTotalChatsInfo />
+  </SkeletonHeaderSection>
+);
+
 // Helper to format text as HTML (basic)
 function formatTextToHtml(text) {
   if (!text) return '';
@@ -649,67 +826,87 @@ const CompanyChatsPage = () => {
     <CompanyChatsLayout isAdmin={authService.getUserRole() === 'admin'}>
       <CompanyChatsContainer>
         <HeadingSection companyName={companyName} />
-        <FilterCard>
-      <FilterCardTitleRow onClick={() => setFilterOpen(o => !o)}>
-        <FilterCardTitle style={{ marginBottom: 0 }}>Filter Options</FilterCardTitle>
-        <ArrowIcon open={filterOpen}>
-          {filterOpen ? <FaChevronDown /> : <FaChevronUp />}
-        </ArrowIcon>
-      </FilterCardTitleRow>
-      <br></br>
-      {filterOpen && (
-        <FilterBar>
-          {FILTERS.map(f => (
-            <FilterButton
-              key={f.value}
-              active={selectedFilter === f.value}
-              onClick={() => handleFilterChange(f.value)}
-            >
-              {f.label}
-            </FilterButton>
-          ))}
-          {/* For custom range, show date pickers if selected */}
-          {selectedFilter === 'custom' && (
-            <>
-              <DateInput
-                type="date"
-                value={customRange.from}
-                onChange={e => setCustomRange(r => ({ ...r, from: e.target.value }))}
-                style={{ marginLeft: 12, marginRight: 6 }}
-              />
-              <span style={{ fontWeight: 500, color: '#222' }}>to</span>
-              <DateInput
-                type="date"
-                value={customRange.to}
-                onChange={e => setCustomRange(r => ({ ...r, to: e.target.value }))}
-                style={{ marginLeft: 6 }}
-              />
-            </>
-          )}
-        </FilterBar>
-      )}
-    </FilterCard>
-    <div className="container" style={{  margin: '0 auto', padding: 24 }}>
-      <ChatsHeaderSection>
-        {userSubscription && (
-          <SubscriptionInfo>
-            <span style={{ fontWeight: '600', color: 'white' }}>
-              {userSubscription.subscriptionPlanId?.subscriptionPlanName} Plan
-            </span>
-            {' • '}
-            Max Questions listing: {getMaxQuestionListing()}
-          </SubscriptionInfo>
+        {loading ? (
+          <FilterSkeleton />
+        ) : (
+          <FilterCard>
+            <FilterCardTitleRow onClick={() => setFilterOpen(o => !o)}>
+              <FilterCardTitle style={{ marginBottom: 0 }}>Filter Options</FilterCardTitle>
+              <ArrowIcon open={filterOpen}>
+                {filterOpen ? <FaChevronDown /> : <FaChevronUp />}
+              </ArrowIcon>
+            </FilterCardTitleRow>
+            <br></br>
+            {filterOpen && (
+              <FilterBar>
+                {FILTERS.map(f => (
+                  <FilterButton
+                    key={f.value}
+                    active={selectedFilter === f.value}
+                    onClick={() => handleFilterChange(f.value)}
+                  >
+                    {f.label}
+                  </FilterButton>
+                ))}
+                {/* For custom range, show date pickers if selected */}
+                {selectedFilter === 'custom' && (
+                  <>
+                    <DateInput
+                      type="date"
+                      value={customRange.from}
+                      onChange={e => setCustomRange(r => ({ ...r, from: e.target.value }))}
+                      style={{ marginLeft: 12, marginRight: 6 }}
+                    />
+                    <span style={{ fontWeight: 500, color: '#222' }}>to</span>
+                    <DateInput
+                      type="date"
+                      value={customRange.to}
+                      onChange={e => setCustomRange(r => ({ ...r, to: e.target.value }))}
+                      style={{ marginLeft: 6 }}
+                    />
+                  </>
+                )}
+              </FilterBar>
+            )}
+          </FilterCard>
         )}
-        <TotalChatsInfo>
-          Total Chats: {total}
-        </TotalChatsInfo>
-      </ChatsHeaderSection>
+          <div className="container" style={{  margin: '0 auto', padding: 24 }}>
+        {loading ? (
+          <HeaderSkeleton />
+        ) : (
+          <ChatsHeaderSection>
+            {userSubscription && (
+              <SubscriptionInfo>
+                <span style={{ fontWeight: '600', color: 'white' }}>
+                  {userSubscription.subscriptionPlanId?.subscriptionPlanName} Plan
+                </span>
+                {' • '}
+                Max Questions listing: {getMaxQuestionListing()}
+              </SubscriptionInfo>
+            )}
+            <TotalChatsInfo>
+              Total Chats: {total}
+            </TotalChatsInfo>
+          </ChatsHeaderSection>
+        )}
 
       <br></br>
       
-      {loading && <div>Loading chats...</div>}
-      {error && <div style={{ color: 'red', marginBottom: 16 }}>{error}</div>}
-      {!loading && !error && <ChatsCardGrid chats={chats} onCardClick={setModalChat} />}
+      {loading ? (
+        <CardGrid>
+          <ChatCardSkeleton />
+          <ChatCardSkeleton />
+          <ChatCardSkeleton />
+          <ChatCardSkeleton />
+          <ChatCardSkeleton />
+          <ChatCardSkeleton />
+        </CardGrid>
+      ) : (
+        <>
+          {error && <div style={{ color: 'red', marginBottom: 16 }}>{error}</div>}
+          {!error && <ChatsCardGrid chats={chats} onCardClick={setModalChat} />}
+        </>
+      )}
       <PaginationRow>
         <PaginationButton onClick={handlePrev} disabled={page === 1}>Previous</PaginationButton>
         <span style={{ fontSize: 15, fontWeight: 500 }}>Page {page} of {totalPages}</span>

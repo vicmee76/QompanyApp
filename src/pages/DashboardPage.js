@@ -799,6 +799,171 @@ const MobileChatActionsRow = styled.div`
   }
 `;
 
+// Skeleton Loading Components
+const SkeletonPulse = styled.div`
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+  
+  @keyframes pulse {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+`;
+
+const SkeletonCompanyCard = styled.div`
+  border-radius: 12px;
+  border: 1px solid #D1D5DB;
+  background: #FFFFFF;
+  padding: 16px;
+  margin-bottom: 30px;
+  
+  @media (max-width: 768px) {
+    padding: 14px;
+    margin-bottom: 24px;
+    border-radius: 10px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+  }
+`;
+
+const SkeletonTitleRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+`;
+
+const SkeletonCompanyName = styled(SkeletonPulse)`
+  height: 20px;
+  width: 60%;
+`;
+
+const SkeletonChatCount = styled(SkeletonPulse)`
+  height: 28px;
+  width: 80px;
+  border-radius: 8px;
+`;
+
+const SkeletonMetaRow = styled.div`
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+  
+  @media (max-width: 768px) {
+    gap: 10px;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 8px;
+  }
+`;
+
+const SkeletonMetaItem = styled(SkeletonPulse)`
+  height: 16px;
+  width: 80px;
+`;
+
+const SkeletonActionRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+`;
+
+const SkeletonUploadButton = styled(SkeletonPulse)`
+  height: 32px;
+  width: 150px;
+  border-radius: 6px;
+`;
+
+const SkeletonAccountInfo = styled.div`
+  margin-bottom: 16px;
+`;
+
+const SkeletonLabel = styled(SkeletonPulse)`
+  height: 12px;
+  width: 80px;
+  margin-bottom: 4px;
+`;
+
+const SkeletonValue = styled(SkeletonPulse)`
+  height: 16px;
+  width: 100%;
+`;
+
+const SkeletonSubscriptionInfo = styled.div`
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+`;
+
+const SkeletonSubscriptionButton = styled(SkeletonPulse)`
+  height: 32px;
+  width: 120px;
+  border-radius: 6px;
+  margin-top: 12px;
+`;
+
+const CompanySkeleton = () => (
+  <SkeletonCompanyCard>
+    <SkeletonTitleRow>
+      <SkeletonCompanyName />
+      <SkeletonChatCount />
+    </SkeletonTitleRow>
+    
+    <SkeletonMetaRow>
+      <SkeletonMetaItem />
+      <SkeletonMetaItem />
+      <SkeletonMetaItem />
+    </SkeletonMetaRow>
+    
+    <SkeletonActionRow>
+      <SkeletonUploadButton />
+    </SkeletonActionRow>
+  </SkeletonCompanyCard>
+);
+
+const AccountInfoSkeleton = () => (
+  <>
+    <SkeletonAccountInfo>
+      <SkeletonLabel />
+      <SkeletonValue />
+    </SkeletonAccountInfo>
+    
+    <SkeletonAccountInfo>
+      <SkeletonLabel />
+      <SkeletonValue />
+    </SkeletonAccountInfo>
+    
+    <SkeletonAccountInfo>
+      <SkeletonLabel />
+      <SkeletonValue />
+    </SkeletonAccountInfo>
+    
+    <SkeletonAccountInfo>
+      <SkeletonLabel />
+      <SkeletonValue />
+    </SkeletonAccountInfo>
+    
+    <SkeletonSubscriptionInfo>
+      <SkeletonLabel />
+      <SkeletonValue />
+      <SkeletonSubscriptionButton />
+    </SkeletonSubscriptionInfo>
+  </>
+);
+
 const PageContainer = styled.div`
   padding-top: 30px;
   min-height: 100vh;
@@ -1060,7 +1225,11 @@ const DashboardPage = () => {
             <CardTitle>My Companies</CardTitle>
             <CompanyListWrapper>
               {loadingCompanies ? (
-                <div>Loading companies...</div>
+                <>
+                  <CompanySkeleton />
+                  <CompanySkeleton />
+                  <CompanySkeleton />
+                </>
               ) : companiesError || companies.length === 0 ? 
                (
                 <EmptyStateContainer>
@@ -1184,96 +1353,100 @@ const DashboardPage = () => {
 
           <ContentCard>
             <CardTitle>Account Information</CardTitle>
-            <div style={{ marginBottom: '16px' }}>
-              <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
-                Full Name
-              </div>
-              <div style={{ fontSize: '14px', fontWeight: '500', color: '#111827' }}>
-                {user?.fullname || 'Not provided'}
-              </div>
-            </div>
-            
-            <div style={{ marginBottom: '16px' }}>
-              <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
-                Email Address
-              </div>
-              <div style={{ fontSize: '14px', fontWeight: '500', color: '#111827' }}>
-                {user?.email || 'Not provided'}
-              </div>
-            </div>
-            
-            <div style={{ marginBottom: '16px' }}>
-              <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
-                User ID
-              </div>
-              <div style={{ fontSize: '12px', fontFamily: 'monospace', color: '#6b7280' }}>
-                {user?.userId || 'Not available'}
-              </div>
-            </div>
-            
-            <div>
-              <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
-                Role
-              </div>
-              <div style={{ fontSize: '14px', fontWeight: '500', color: '#111827' }}>
-                {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
-              </div>
-            </div>
-            
-            <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #e5e7eb' }}>
-              <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
-                Subscription Status 
-              </div>
-              {loadingSubscription ? (
-                <div style={{ fontSize: '14px', color: '#6b7280' }}>Loading...</div>
-              ) : subscriptionError ? (
-                <div style={{ fontSize: '14px', color: '#ef4444' }}>{subscriptionError}</div>
-              ) : userSubscription ? (
-                <div>
-                  {userSubscription.subscriptionPlanId && (
-                    <div style={{ fontSize: '12px', fontWeight: '500', color: '#111827', marginBottom: '4px' }}>
-                       {userSubscription.subscriptionPlanId.subscriptionPlanName || 'N/A'}
-                    </div>
-                  )}
-                  {userSubscription.isCancelled ? (
-                    <div style={{ fontSize: '12px', fontWeight: '500', color: '#dc2626', marginBottom: '4px' }}>
-                      Ends: {new Date(userSubscription.subscriptionEndDate).toLocaleDateString()}
-                    </div>
-                  ) : userSubscription.createdAt && (
-                    <div style={{ fontSize: '12px', fontWeight: '500', color: '#111827', marginBottom: '4px' }}>
-                      Ends: {new Date(userSubscription.subscriptionEndDate).toLocaleDateString()}
-                    </div>
-                  )}
+            {loadingSubscription ? (
+              <AccountInfoSkeleton />
+            ) : (
+              <>
+                <div style={{ marginBottom: '16px' }}>
+                  <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
+                    Full Name
+                  </div>
+                  <div style={{ fontSize: '14px', fontWeight: '500', color: '#111827' }}>
+                    {user?.fullname || 'Not provided'}
+                  </div>
                 </div>
-              ) : (
-                <div style={{ fontSize: '14px', color: '#6b7280' }}>No active subscription</div>
-              )}
-              
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                {userSubscription && userSubscription.isCancelled ? (
-                  <SubscriptionBadge status="cancelled">
-                    <BadgeIcon>⚠️</BadgeIcon>
-                    Subscription Cancelled
-                  </SubscriptionBadge>
-                ) : userSubscription && !userSubscription.isCancelled && !isFreePlan() ? (
-                  <CancelSubscriptionButton 
-                    onClick={handleCancelSubscription}
-                    disabled={cancellingSubscription}
-                  >
-                    {cancellingSubscription ? 'Cancelling...' : 'Cancel Subscription'}
-                  </CancelSubscriptionButton>
-                ) : (
-                  <UpgradeSubscriptionButton 
-                    onClick={handleUpgradeSubscription}
-                    disabled={loadingSubscription}
-                  >
-                    {loadingSubscription ? 'Loading...' : 
-                     !userSubscription ? 'Get Subscription' :
-                     isFreePlan() ? 'Upgrade Subscription' : 'Upgrade Subscription'}
-                  </UpgradeSubscriptionButton>
-                )}
-              </div>
-            </div>
+                
+                <div style={{ marginBottom: '16px' }}>
+                  <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
+                    Email Address
+                  </div>
+                  <div style={{ fontSize: '14px', fontWeight: '500', color: '#111827' }}>
+                    {user?.email || 'Not provided'}
+                  </div>
+                </div>
+                
+                <div style={{ marginBottom: '16px' }}>
+                  <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
+                    User ID
+                  </div>
+                  <div style={{ fontSize: '12px', fontFamily: 'monospace', color: '#6b7280' }}>
+                    {user?.userId || 'Not available'}
+                  </div>
+                </div>
+                
+                <div>
+                  <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
+                    Role
+                  </div>
+                  <div style={{ fontSize: '14px', fontWeight: '500', color: '#111827' }}>
+                    {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
+                  </div>
+                </div>
+                
+                <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #e5e7eb' }}>
+                  <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
+                    Subscription Status 
+                  </div>
+                  {subscriptionError ? (
+                    <div style={{ fontSize: '14px', color: '#ef4444' }}>{subscriptionError}</div>
+                  ) : userSubscription ? (
+                    <div>
+                      {userSubscription.subscriptionPlanId && (
+                        <div style={{ fontSize: '12px', fontWeight: '500', color: '#111827', marginBottom: '4px' }}>
+                           {userSubscription.subscriptionPlanId.subscriptionPlanName || 'N/A'}
+                        </div>
+                      )}
+                      {userSubscription.isCancelled ? (
+                        <div style={{ fontSize: '12px', fontWeight: '500', color: '#dc2626', marginBottom: '4px' }}>
+                          Ends: {new Date(userSubscription.subscriptionEndDate).toLocaleDateString()}
+                        </div>
+                      ) : userSubscription.createdAt && (
+                        <div style={{ fontSize: '12px', fontWeight: '500', color: '#111827', marginBottom: '4px' }}>
+                          Ends: {new Date(userSubscription.subscriptionEndDate).toLocaleDateString()}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: '14px', color: '#6b7280' }}>No active subscription</div>
+                  )}
+                  
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    {userSubscription && userSubscription.isCancelled ? (
+                      <SubscriptionBadge status="cancelled">
+                        <BadgeIcon>⚠️</BadgeIcon>
+                        Subscription Cancelled
+                      </SubscriptionBadge>
+                    ) : userSubscription && !userSubscription.isCancelled && !isFreePlan() ? (
+                      <CancelSubscriptionButton 
+                        onClick={handleCancelSubscription}
+                        disabled={cancellingSubscription}
+                      >
+                        {cancellingSubscription ? 'Cancelling...' : 'Cancel Subscription'}
+                      </CancelSubscriptionButton>
+                    ) : (
+                      <UpgradeSubscriptionButton 
+                        onClick={handleUpgradeSubscription}
+                        disabled={loadingSubscription}
+                      >
+                        {loadingSubscription ? 'Loading...' : 
+                         !userSubscription ? 'Get Subscription' :
+                         isFreePlan() ? 'Upgrade Subscription' : 'Upgrade Subscription'}
+                      </UpgradeSubscriptionButton>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
           </ContentCard>
         </ContentGrid>
 

@@ -31,9 +31,11 @@ const ContentTitle = styled.h2`
 `;
 
 const ContentCard = styled.div`
+  background: white;
   border-radius: 12px;
   padding: 32px;
   margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   
   @media (max-width: 768px) {
     padding: 20px;
@@ -360,13 +362,181 @@ const ActionButton = styled.button`
   }
 `;
 
-const LoadingState = styled.div`
-  text-align: center;
-  padding: 40px;
-  color: #6b7280;
+// Skeleton Loading Components
+const SkeletonPulse = styled.div`
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+  
+  @keyframes pulse {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+`;
+
+const SkeletonCard = styled.div`
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 400px;
   
   @media (max-width: 768px) {
-    padding: 20px;
+    padding: 16px;
+    min-height: 320px;
+    border-radius: 8px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 12px;
+    min-height: 280px;
+    border-radius: 6px;
+  }
+`;
+
+const SkeletonHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+`;
+
+const SkeletonTitle = styled(SkeletonPulse)`
+  height: 20px;
+  width: 60%;
+  margin-bottom: 8px;
+`;
+
+const SkeletonStatus = styled(SkeletonPulse)`
+  height: 16px;
+  width: 50px;
+  border-radius: 20px;
+`;
+
+const SkeletonPrice = styled(SkeletonPulse)`
+  height: 24px;
+  width: 40%;
+  margin-bottom: 8px;
+`;
+
+const SkeletonDescription = styled(SkeletonPulse)`
+  height: 16px;
+  width: 100%;
+  margin-bottom: 16px;
+`;
+
+const SkeletonFeatures = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 20px;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+`;
+
+const SkeletonFeature = styled(SkeletonPulse)`
+  height: 14px;
+  width: 100%;
+`;
+
+const SkeletonActions = styled.div`
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  border-top: 1px solid #f3f4f6;
+  padding-top: 16px;
+  
+  @media (max-width: 768px) {
+    flex-direction: row;
+    gap: 8px;
+    justify-content: space-between;
+    padding-top: 12px;
+  }
+`;
+
+const SkeletonButton = styled(SkeletonPulse)`
+  height: 36px;
+  flex: 1;
+  border-radius: 6px;
+  
+  @media (max-width: 768px) {
+    height: 36px;
+    border-radius: 4px;
+  }
+  
+  @media (max-width: 480px) {
+    height: 32px;
+  }
+`;
+
+const SkeletonGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 12px;
+    margin-top: 12px;
+  }
+`;
+
+const PlanSkeleton = () => (
+  <SkeletonCard>
+    <SkeletonHeader>
+      <SkeletonTitle />
+      <SkeletonStatus />
+    </SkeletonHeader>
+    
+    <SkeletonPrice />
+    <SkeletonDescription />
+    
+    <SkeletonFeatures>
+      <SkeletonFeature />
+      <SkeletonFeature />
+      <SkeletonFeature />
+      <SkeletonFeature />
+      <SkeletonFeature />
+      <SkeletonFeature />
+    </SkeletonFeatures>
+    
+    <SkeletonActions>
+      <SkeletonButton />
+      <SkeletonButton />
+    </SkeletonActions>
+  </SkeletonCard>
+);
+
+const LoadingState = styled.div`
+  margin-top: 24px;
+  
+  @media (max-width: 768px) {
+    margin-top: 16px;
   }
 `;
 
@@ -1494,11 +1664,16 @@ const AdminSubscriptionPlansPage = () => {
           </ActionButton>
         </ContentHeader>
 
-        <br></br>
-
         {loading && (
           <LoadingState>
-            <p>Loading subscription plans...</p>
+            <SkeletonGrid>
+              <PlanSkeleton />
+              <PlanSkeleton />
+              <PlanSkeleton />
+              <PlanSkeleton />
+              <PlanSkeleton />
+              <PlanSkeleton />
+            </SkeletonGrid>
           </LoadingState>
         )}
 

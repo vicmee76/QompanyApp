@@ -282,6 +282,155 @@ const PaymentDate = styled.div`
   color: #6b7280;
 `;
 
+// Skeleton Loading Components
+const SkeletonPulse = styled.div`
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+  
+  @keyframes pulse {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+`;
+
+const SkeletonSubscriptionCard = styled.div`
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+  background: #f9fafb;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+`;
+
+const SkeletonCardHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 8px;
+  }
+`;
+
+const SkeletonPlanName = styled(SkeletonPulse)`
+  height: 20px;
+  width: 150px;
+`;
+
+const SkeletonStatusBadge = styled(SkeletonPulse)`
+  height: 24px;
+  width: 80px;
+  border-radius: 12px;
+`;
+
+const SkeletonDetailsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 12px;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+`;
+
+const SkeletonDetailItem = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`;
+
+const SkeletonDetailLabel = styled(SkeletonPulse)`
+  height: 12px;
+  width: 80px;
+`;
+
+const SkeletonDetailValue = styled(SkeletonPulse)`
+  height: 16px;
+  width: 120px;
+`;
+
+const SkeletonPaymentInfo = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+`;
+
+const SkeletonPaymentAmount = styled(SkeletonPulse)`
+  height: 20px;
+  width: 100px;
+`;
+
+const SkeletonPaymentDate = styled(SkeletonPulse)`
+  height: 14px;
+  width: 140px;
+  margin-top: 4px;
+`;
+
+const SkeletonPaymentStatus = styled(SkeletonPulse)`
+  height: 16px;
+  width: 80px;
+`;
+
+const SubscriptionCardSkeleton = () => (
+  <SkeletonSubscriptionCard>
+    <SkeletonCardHeader>
+      <SkeletonPlanName />
+      <SkeletonStatusBadge />
+    </SkeletonCardHeader>
+    
+    <SkeletonDetailsGrid>
+      <SkeletonDetailItem>
+        <SkeletonDetailLabel />
+        <SkeletonDetailValue />
+      </SkeletonDetailItem>
+      
+      <SkeletonDetailItem>
+        <SkeletonDetailLabel />
+        <SkeletonDetailValue />
+      </SkeletonDetailItem>
+      
+      <SkeletonDetailItem>
+        <SkeletonDetailLabel />
+        <SkeletonDetailValue />
+      </SkeletonDetailItem>
+      
+      <SkeletonDetailItem>
+        <SkeletonDetailLabel />
+        <SkeletonDetailValue />
+      </SkeletonDetailItem>
+    </SkeletonDetailsGrid>
+    
+    <SkeletonPaymentInfo>
+      <div>
+        <SkeletonPaymentAmount />
+        <SkeletonPaymentDate />
+      </div>
+      <SkeletonPaymentStatus />
+    </SkeletonPaymentInfo>
+  </SkeletonSubscriptionCard>
+);
+
 const ErrorState = styled.div`
   text-align: center;
   padding: 40px;
@@ -394,10 +543,12 @@ const UserSubscriptionHistoryPage = () => {
         <ContentCard>
           <HistoryContainer>
             {loading ? (
-              <div style={{ textAlign: 'center', padding: '40px' }}>
-                <LoadingSpinner />
-                <p style={{ marginTop: '16px', color: '#6b7280' }}>Loading subscription history...</p>
-              </div>
+              <>
+                <SubscriptionCardSkeleton />
+                <SubscriptionCardSkeleton />
+                <SubscriptionCardSkeleton />
+                <SubscriptionCardSkeleton />
+              </>
             ) : error ? (
               <ErrorState>
                 <h3>Error Loading History</h3>
