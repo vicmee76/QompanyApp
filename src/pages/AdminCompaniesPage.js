@@ -85,7 +85,6 @@ const PageTitle = styled.h1`
 const PageDescription = styled.p`
   color: #6c757d;
   font-size: 16px;
-  margin: 0 0 32px 0;
   line-height: 1.5;
 
   @media (max-width: 768px) {

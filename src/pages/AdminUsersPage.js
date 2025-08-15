@@ -4,6 +4,7 @@ import AdminPageLayout from '../components/layout/AdminPageLayout';
 import { checkAuthAndRedirect } from '../utils/authUtils';
 import userService from '../api/UserService';
 import companyService from '../api/CompanyService';
+import UserSubscriptionService from '../api/UserSubscriptionService';
 
 
 
@@ -495,6 +496,11 @@ const pulse = keyframes`
   }
 `;
 
+const spin = keyframes`
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+`;
+
 
 
 const ActionButton = styled.button`
@@ -712,6 +718,8 @@ const AdminUsersPage = () => {
   const [showCompaniesModal, setShowCompaniesModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [userCompanies, setUserCompanies] = useState([]);
+  const [userSubscription, setUserSubscription] = useState(null);
+  const [subscriptionLoading, setSubscriptionLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
 
   // Check authentication on component mount
@@ -851,26 +859,37 @@ const AdminUsersPage = () => {
 
   const handleViewCompanies = async (userId) => {
     setActionLoading(true);
+    setSubscriptionLoading(true);
     try {
-      const result = await companyService.getCompaniesByUserId(userId);
-      if (result.ok) {
-        setUserCompanies(result.data.data || []);
-        setSelectedUser(users.find(user => user._id === userId));
-        setShowCompaniesModal(true);
+      // Fetch companies and subscription in parallel
+      const [companiesResult, subscriptionResult] = await Promise.all([
+        companyService.getCompaniesByUserId(userId),
+        new UserSubscriptionService().getActiveUserSubscription(userId)
+      ]);
+
+      if (companiesResult.ok) {
+        setUserCompanies(companiesResult.data.data || []);
       } else {
-        // Show the error message in the modal instead of setting page error
         setUserCompanies([]);
-        setSelectedUser(users.find(user => user._id === userId));
-        setShowCompaniesModal(true);
       }
-    } catch (err) {
-      // Show the error in the modal instead of setting page error
-      setUserCompanies([]);
+
+      if (subscriptionResult.ok && subscriptionResult.data.data) {
+        setUserSubscription(subscriptionResult.data.data);
+      } else {
+        setUserSubscription(null);
+      }
+
       setSelectedUser(users.find(user => user._id === userId));
       setShowCompaniesModal(true);
-      console.error('Error fetching user companies:', err);
+    } catch (err) {
+      setUserCompanies([]);
+      setUserSubscription(null);
+      setSelectedUser(users.find(user => user._id === userId));
+      setShowCompaniesModal(true);
+      console.error('Error fetching user data:', err);
     } finally {
       setActionLoading(false);
+      setSubscriptionLoading(false);
     }
   };
 
@@ -1285,13 +1304,146 @@ const AdminUsersPage = () => {
                 setShowCompaniesModal(false);
                 setSelectedUser(null);
                 setUserCompanies([]);
+                setUserSubscription(null);
               }}
             >
               ×
             </CloseButton>
             <ModalTitle>
-              Companies for {selectedUser.firstName} {selectedUser.lastName}
+              User Details: {selectedUser.firstName} {selectedUser.lastName}
             </ModalTitle>
+            
+            {/* Subscription Section */}
+            <div style={{ 
+              marginBottom: '24px', 
+              padding: '16px', 
+              border: '1px solid #e0e0e0', 
+              borderRadius: '4px',
+              backgroundColor: '#f8f9fa'
+            }}>
+              <h4 style={{ 
+                margin: '0 0 12px 0', 
+                color: '#333', 
+                fontSize: '16px', 
+                fontWeight: '600',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}>
+                <span style={{ fontSize: '18px' }}>💳</span>
+                Subscription Information
+              </h4>
+              
+              {subscriptionLoading ? (
+                <div style={{ textAlign: 'center', padding: '12px' }}>
+                  <div style={{ 
+                    width: '20px', 
+                    height: '20px', 
+                    border: '2px solid #f3f4f6', 
+                    borderTop: '2px solid #007bff', 
+                    borderRadius: '50%', 
+                    animation: 'spin 1s linear infinite',
+                    margin: '0 auto 8px auto'
+                  }}></div>
+                  <p style={{ margin: 0, fontSize: '14px', color: '#6c757d' }}>Loading subscription...</p>
+                </div>
+              ) : userSubscription ? (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div>
+                    <p style={{ margin: '4px 0', fontSize: '14px', color: '#6c757d' }}>
+                      <strong>Plan:</strong> 
+                      <span style={{ color: '#333', fontWeight: '500', marginLeft: '4px' }}>
+                        {userSubscription.subscriptionPlanId?.subscriptionPlanName || 'N/A'}
+                      </span>
+                    </p>
+                    <p style={{ margin: '4px 0', fontSize: '14px', color: '#6c757d' }}>
+                      <strong>Status:</strong> 
+                      <span style={{ 
+                        color: userSubscription.isCancelled ? '#dc3545' : '#28a745',
+                        fontWeight: '600',
+                        marginLeft: '4px'
+                      }}>
+                        {userSubscription.isCancelled ? 'Cancelled' : 'Active'}
+                      </span>
+                    </p>
+                    <p style={{ margin: '4px 0', fontSize: '14px', color: '#6c757d' }}>
+                      <strong>Start Date:</strong> 
+                      <span style={{ color: '#333', marginLeft: '4px' }}>
+                        {userSubscription.subscriptionStartDate ? new Date(userSubscription.subscriptionStartDate).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric'
+                        }) : 'N/A'}
+                      </span>
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <p style={{ margin: '4px 0', fontSize: '14px', color: '#6c757d' }}>
+                      <strong>End Date:</strong> 
+                      <span style={{ color: '#333', marginLeft: '4px' }}>
+                        {userSubscription.subscriptionEndDate ? new Date(userSubscription.subscriptionEndDate).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric'
+                        }) : 'N/A'}
+                      </span>
+                    </p>
+                    <p style={{ margin: '4px 0', fontSize: '14px', color: '#6c757d' }}>
+                      <strong>Amount Paid:</strong> 
+                      <span style={{ color: '#333', fontWeight: '500', marginLeft: '4px' }}>
+                        {userSubscription.amountPaid ? new Intl.NumberFormat('en-US', {
+                          style: 'currency',
+                          currency: 'NGN'
+                        }).format(userSubscription.amountPaid) : 'N/A'}
+                      </span>
+                    </p>
+                    <p style={{ margin: '4px 0', fontSize: '14px', color: '#6c757d' }}>
+                      <strong>Payment Status:</strong> 
+                      <span style={{ 
+                        color: (userSubscription.paymentId?.transactionStatus === 'success' || userSubscription.paymentId?.transactionStatus === 'successful') ? '#28a745' : '#dc3545',
+                        fontWeight: '600',
+                        marginLeft: '4px',
+                        textTransform: 'uppercase'
+                      }}>
+                        {(userSubscription.paymentId?.transactionStatus === 'success' || userSubscription.paymentId?.transactionStatus === 'successful') ? 'SUCCESSFUL' : 
+                         userSubscription.paymentId?.transactionStatus === 'failed' ? 'FAILED' : 
+                         userSubscription.paymentId?.transactionStatus || 'N/A'}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ textAlign: 'center', padding: '12px' }}>
+                  <p style={{ margin: 0, fontSize: '14px', color: '#6c757d', fontStyle: 'italic' }}>
+                    No active subscription found for this user.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Companies Section */}
+            <div style={{ 
+              marginBottom: '16px',
+              padding: '16px',
+              border: '1px solid #e0e0e0',
+              borderRadius: '4px',
+              backgroundColor: '#f8f9fa'
+            }}>
+              <h4 style={{ 
+                margin: '0 0 12px 0', 
+                color: '#333', 
+                fontSize: '16px', 
+                fontWeight: '600',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}>
+                <span style={{ fontSize: '18px' }}>🏢</span>
+                Companies ({userCompanies.length})
+              </h4>
+            </div>
+            
             {userCompanies.length > 0 ? (
               <div>
                 {userCompanies.map((company, index) => (

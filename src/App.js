@@ -18,7 +18,7 @@ import AdminSubscriptionPlansPage from './pages/AdminSubscriptionPlansPage';
 import AdminPaymentsPage from './pages/AdminPaymentsPage';
 import AdminUsersPage from './pages/AdminUsersPage';
 import AdminCompaniesPage from './pages/AdminCompaniesPage';
-import AdminChatsPage from './pages/AdminChatsPage';
+
 import AdminUserSubscriptionsPage from './pages/AdminUserSubscriptionsPage';
 import AdminRoute from './components/auth/AdminRoute';
 import AdminLayout from './components/layout/AdminLayout';
@@ -65,7 +65,6 @@ function App() {
           <Route path="/admin/payments" element={<AdminRoute><AdminPaymentsPage /></AdminRoute>} />
           <Route path="/admin/users" element={<AdminRoute><AdminUsersPage /></AdminRoute>} />
           <Route path="/admin/companies" element={<AdminRoute><AdminCompaniesPage /></AdminRoute>} />
-          <Route path="/admin/chats" element={<AdminRoute><AdminChatsPage /></AdminRoute>} />
           <Route path="/admin/user-subscriptions" element={<AdminRoute><AdminUserSubscriptionsPage /></AdminRoute>} />
         </Routes>
       </AdminLayout>

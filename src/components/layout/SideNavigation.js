@@ -201,7 +201,6 @@ const SideNavigation = ({ isAdmin }) => {
   const configurationMenuItems = [
     { id: 'users', label: 'Users', icon: '👥', path: '/admin/users' },
     { id: 'companies', label: 'Companies', icon: '🏢', path: '/admin/companies' },
-    { id: 'chats', label: 'Chats', icon: '💬', path: '/admin/chats' },
     { id: 'subscription-plans', label: 'Subscription Plans', icon: '📋', path: '/admin/subscription-plans' },
     { id: 'payments', label: 'Payments', icon: '💳', path: '/admin/payments' },
     { id: 'user-subscriptions', label: 'User Subscriptions', icon: '🔗', path: '/admin/user-subscriptions' }
