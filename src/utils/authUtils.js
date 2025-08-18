@@ -2,18 +2,19 @@ import authService from '../api/AuthService';
 
 /**
  * Check if user is authenticated and redirect if not
+ * @param {Function} navigate - React Router's navigate function
  * @param {string} redirectTo - URL to redirect to if not authenticated
  * @param {boolean} showPopup - Whether to show popup message
  * @returns {boolean} - True if authenticated, false otherwise
  */
-    export const checkAuthAndRedirect = (redirectTo = '/login', showPopup = true) => {
+export const checkAuthAndRedirect = (navigate, redirectTo = '/login', showPopup = true) => {
   const isAuthenticated = authService.isAuthenticated();
   
   if (!isAuthenticated) {
     if (showPopup) {
-      showAuthPopup(redirectTo);
+      showAuthPopup(navigate, redirectTo);
     } else {
-      window.location.href = redirectTo;
+      navigate(redirectTo);
     }
   }
   
@@ -22,9 +23,10 @@ import authService from '../api/AuthService';
 
 /**
  * Show authentication popup and redirect
+ * @param {Function} navigate - React Router's navigate function
  * @param {string} redirectTo - URL to redirect to
  */
-export const showAuthPopup = (redirectTo = '/login') => {
+export const showAuthPopup = (navigate, redirectTo = '/login') => {
   const message = 'Your session has expired. Please sign in again to continue.';
   
   // Create and show a custom popup
@@ -54,7 +56,7 @@ export const showAuthPopup = (redirectTo = '/login') => {
       </div>
     </div>
     <button 
-      onclick="this.parentElement.remove(); window.location.href='${redirectTo}';"
+      onclick="this.parentElement.remove(); window.navigateTo('${redirectTo}');"
       style="
         background: rgb(8, 129, 255);
         color: white;
@@ -72,11 +74,14 @@ export const showAuthPopup = (redirectTo = '/login') => {
   
   document.body.appendChild(popup);
   
+  // Store navigate function globally for popup access
+  window.navigateTo = (path) => navigate(path);
+  
   // Auto-redirect after 3 seconds if user doesn't click
   setTimeout(() => {
     if (document.body.contains(popup)) {
       popup.remove();
-      window.location.href = redirectTo;
+      navigate(redirectTo);
     }
   }, 3000);
 };
@@ -99,9 +104,10 @@ export const getCurrentUser = () => {
 
 /**
  * Logout user and redirect
+ * @param {Function} navigate - React Router's navigate function
  * @param {string} redirectTo - URL to redirect to after logout
  */
-        export const logoutAndRedirect = (redirectTo = '/login') => {
+export const logoutAndRedirect = (navigate, redirectTo = '/login') => {
   authService.logout();
-  window.location.href = redirectTo;
+  navigate(redirectTo);
 };
