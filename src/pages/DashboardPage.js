@@ -6,7 +6,7 @@ import companyService from '../api/CompanyService';
 import { FaComments } from 'react-icons/fa';
 import chatService from '../api/ChatService';
 import UserSubscriptionService from '../api/UserSubscriptionService';
-import { checkAuthAndRedirect } from '../utils/authUtils';
+import { useAuthRedirect } from '../hooks/useAuthRedirect';
 import Modal from '../components/ui/Modal';
 import Snackbar from '../components/ui/Snackbar';
 import Container from '../components/ui/Container';
@@ -988,10 +988,8 @@ const DashboardPage = () => {
     document.title = 'Qompany - Dashboard';
   }, []);
 
-  // Check authentication on component mount
-  useEffect(() => {
-    checkAuthAndRedirect('/login', true);
-  }, []);
+    // Check authentication on component mount
+  useAuthRedirect('/login', true);
 
   const user = authService.getUser();
   const userDisplayName = authService.getUserDisplayName();

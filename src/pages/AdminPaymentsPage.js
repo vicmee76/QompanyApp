@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import AdminPageLayout from '../components/layout/AdminPageLayout';
-import { checkAuthAndRedirect } from '../utils/authUtils';
+import { useAuthRedirect } from '../hooks/useAuthRedirect';
 import PaymentService from '../api/PaymentService';
 
 const ContentCard = styled.div`
@@ -1139,10 +1139,8 @@ const AdminPaymentsPage = () => {
     loading: false
   });
 
-  // Check authentication on component mount
-  useEffect(() => {
-    checkAuthAndRedirect('/login', true);
-  }, []);
+    // Check authentication on component mount
+  useAuthRedirect('/login', true);
 
   useEffect(() => {
     fetchPayments();
