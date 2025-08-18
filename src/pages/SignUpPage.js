@@ -1,16 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import userService from '../api/UserService';
 import Snackbar from '../components/ui/Snackbar';
 
 const SignUpContainer = styled.div`
-  height: 100vh;
+  min-height: 100vh;
   background: radial-gradient(circle at center, #e2ebf8 0%, #e2ebf8 25%, white 50%, white 75%, white 100%);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  
+  @media (max-width: 768px) {
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #e2ebf8 0%, #f0f5fc 50%, white 100%);
+  }
+  
+  
 `;
 
 const MainContent = styled.main`
@@ -18,8 +24,24 @@ const MainContent = styled.main`
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 24px;
+  padding: 40px 24px;
   min-height: 0;
+  
+  @media (max-width: 768px) {
+    padding: 24px 20px;
+    align-items: flex-start;
+    padding-top: 32px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 20px 16px;
+    padding-top: 24px;
+  }
+  
+  @media (max-width: 360px) {
+    padding: 16px 12px;
+    padding-top: 20px;
+  }
 `;
 
 const FormCard = styled.div`
@@ -29,42 +51,93 @@ const FormCard = styled.div`
   width: 100%;
   padding: 32px;
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.04);
+  
+  @media (max-width: 768px) {
+    padding: 28px;
+    border-radius: 10px;
+    box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.06);
+  }
+  
+  @media (max-width: 480px) {
+    padding: 24px;
+    border-radius: 8px;
+    margin: 0 auto;
+  }
+  
+  @media (max-width: 360px) {
+    padding: 20px;
+    border-radius: 6px;
+  }
 `;
 
 const FormTitle = styled.h1`
-  font-size: 28px;
+  font-size: clamp(24px, 4vw, 28px);
   font-weight: 700;
-  line-height: 36px;
+  line-height: 1.3;
   color:rgb(20 38 69);
   margin-bottom: 8px;
   text-align: left;
+  
+  @media (max-width: 768px) {
+    margin-bottom: 6px;
+  }
+  
+  @media (max-width: 480px) {
+    text-align: center;
+    margin-bottom: 6px;
+  }
 `;
 
 const FormSubtitle = styled.p`
-  font-size: 14px;
+  font-size: clamp(13px, 2vw, 14px);
   font-weight: 400;
-  line-height: 24px;
+  line-height: 1.5;
   color: #6b7280;
   margin-bottom: 32px;
   text-align: left;
+  
+  @media (max-width: 768px) {
+    margin-bottom: 24px;
+  }
+  
+  @media (max-width: 480px) {
+    text-align: center;
+    margin-bottom: 20px;
+  }
 `;
 
 const Form = styled.form`
   display: flex;
   flex-direction: column;
   gap: 16px;
+  
+  @media (max-width: 768px) {
+    gap: 14px;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 12px;
+  }
 `;
 
 const FormGroup = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
+  
+  @media (max-width: 480px) {
+    gap: 6px;
+  }
 `;
 
 const Label = styled.label`
-  font-size: 14px;
+  font-size: clamp(13px, 2vw, 14px);
   font-weight: 500;
   color: #111111;
+  
+  @media (max-width: 480px) {
+    font-weight: 600;
+  }
 `;
 
 const Input = styled.input`
@@ -75,12 +148,26 @@ const Input = styled.input`
   font-size: 14px;
   color: #111111;
   transition: border-color 0.3s ease;
+  
   &::placeholder {
     color: #9ca3af;
   }
+  
   &:focus {
     outline: none;
     border-color: rgb(8, 129, 255);
+    box-shadow: 0 0 0 3px rgba(8, 129, 255, 0.1);
+  }
+  
+  @media (max-width: 768px) {
+    height: 50px;
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+  
+  @media (max-width: 480px) {
+    height: 52px;
+    padding: 14px 16px;
+    border-radius: 6px;
   }
 `;
 
@@ -100,12 +187,27 @@ const PasswordInput = styled.input`
   color: #111111;
   transition: border-color 0.3s ease;
   width: 100%;
+  
   &::placeholder {
     color: #9ca3af;
   }
+  
   &:focus {
     outline: none;
     border-color: rgb(8, 129, 255);
+    box-shadow: 0 0 0 3px rgba(8, 129, 255, 0.1);
+  }
+  
+  @media (max-width: 768px) {
+    height: 50px;
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+  
+  @media (max-width: 480px) {
+    height: 52px;
+    padding: 14px 16px;
+    padding-right: 52px;
+    border-radius: 6px;
   }
 `;
 
@@ -118,9 +220,21 @@ const PasswordToggle = styled.button`
   padding: 4px;
   color: #6b7280;
   transition: color 0.3s ease;
+  min-width: 40px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   
   &:hover {
     color: rgb(8, 129, 255);
+  }
+  
+  @media (max-width: 480px) {
+    right: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
   }
 `;
 
@@ -129,6 +243,11 @@ const CheckboxGroup = styled.div`
   align-items: flex-start;
   gap: 12px;
   margin-top: 8px;
+  
+  @media (max-width: 480px) {
+    gap: 10px;
+    margin-top: 6px;
+  }
 `;
 
 const Checkbox = styled.input`
@@ -138,12 +257,22 @@ const Checkbox = styled.input`
   border-radius: 4px;
   margin-top: 2px;
   accent-color:rgb(8, 129, 255);
+  
+  @media (max-width: 480px) {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+  }
 `;
 
 const CheckboxLabel = styled.label`
-  font-size: 14px;
+  font-size: clamp(13px, 2vw, 14px);
   color: #6b7280;
   line-height: 1.4;
+  
+  @media (max-width: 480px) {
+    line-height: 1.3;
+  }
 `;
 
 const PrimaryButton = styled.button`
@@ -156,20 +285,35 @@ const PrimaryButton = styled.button`
   border: none;
   cursor: pointer;
   transition: background-color 0.3s ease;
+  
   &:hover {
     background-color: rgb(20, 38, 69);
   }
+  
   &:disabled {
     background-color: #9ca3af;
     cursor: not-allowed;
+  }
+  
+  @media (max-width: 768px) {
+    height: 44px;
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    height: 42px;
+    font-size: 14px;
+    border-radius: 6px;
+    font-weight: 600;
   }
 `;
 
 const LoginLink = styled.p`
   text-align: center;
-  font-size: 14px;
+  font-size: clamp(13px, 2vw, 14px);
   color: #6b7280;
   margin-top: 24px;
+  
   a {
     color: rgb(20, 38, 69);
     text-decoration: none;
@@ -178,19 +322,38 @@ const LoginLink = styled.p`
       color: rgb(8, 129, 255);
     }
   }
+  
+  @media (max-width: 768px) {
+    margin-top: 20px;
+  }
+  
+  @media (max-width: 480px) {
+    margin-top: 16px;
+  }
 `;
 
 const NameRow = styled.div`
   display: flex;
   gap: 16px;
-  @media (max-width: 600px) {
+  
+  @media (max-width: 640px) {
     flex-direction: column;
+    gap: 12px;
+  }
+  
+  @media (max-width: 480px) {
     gap: 8px;
   }
 `;
 
 const SignUpPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Get selected plan ID from navigation state
+  const selectedPlanId = location.state?.selectedPlanId;
+
+
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -266,17 +429,16 @@ const SignUpPage = () => {
           password: formData.password,
         });
 
-        console.log('API Response:', { ok, data });
-
         if (!ok) {
           setApiError(data.message || 'Registration failed.');
         } else {
           setSuccess(true);
-          // Navigate to VerifyToken page with the user ID
-          setTimeout(() => navigate(`/verify-token/${data.data._id}`), 2000);
+          // Navigate to VerifyToken page with the user ID and selectedPlanId
+          setTimeout(() => navigate(`/verify-token/${data.data._id}`, { 
+            state: { selectedPlanId: selectedPlanId } 
+          }));
         }
       } catch (err) {
-        console.log(err);
         setApiError('Network error. Please try again.');
       } finally {
         setLoading(false);

@@ -1,0 +1,22 @@
+.company-chat-card-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 24px;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .company-chat-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 992px) {
+  .company-chat-card-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.company-chat-card {
+  /* Optionally add card-specific styles here */
+} 

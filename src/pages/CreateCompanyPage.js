@@ -1,31 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
-import userService from '../api/UserService';
 import authService from '../api/AuthService';
 import Snackbar from '../components/ui/Snackbar';
 import { useNavigate } from 'react-router-dom';
-import Select from 'react-select';
-import countryList from 'react-select-country-list';
 import companyService from '../api/CompanyService';
-import countryStates from '../data/countryStates';
-import { CountrySelect, StateSelect } from 'react-country-state-city';
 import 'react-country-state-city/dist/react-country-state-city.css';
+import UserPageLayout from '../components/layout/UserPageLayout';
+import { checkAuthAndRedirect } from '../utils/authUtils';
 
-const Container = styled.div`
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: #fff;
+// Custom wide container for Create Company page
+const CreateCompanyContainer = styled.div`
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 24px;
+  
+  @media (max-width: 640px) {
+    padding: 0 16px;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 0 20px;
+  }
 `;
 
-const MainContent = styled.main`
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 24px;
+// Custom Create Company Layout that bypasses Container width constraint
+const CreateCompanyLayout = styled.div`
+  padding-top: 80px;
+  min-height: 100vh;
+  background: #f8f9fa;
+  width: 100%;
+  margin-left: ${props => props.isAdmin ? '130px' : '0'};
+  transition: margin-left 0.3s ease;
+  
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
 `;
 
 const Row = styled.div`
@@ -54,11 +63,16 @@ const CountryStateGroup = styled.div`
   gap: 4px;
 `;
 
-const FormCard = styled.div`
+const ContentCard = styled.div`
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
   max-width: 600px;
   width: 100%;
-  padding: 32px;
-  /* No border, no box-shadow, no background */
+  margin-left: auto;
+  margin-right: auto;
 `;
 
 const FormTitle = styled.h1`
@@ -98,17 +112,6 @@ const Input = styled.input`
   &:focus { outline: none; border-color: rgb(8, 129, 255); }
 `;
 
-const StyledSelect = styled.select`
-  height: 48px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
-  font-size: 14px;
-  color: #111;
-  background: #fff;
-  transition: border-color 0.3s ease;
-  &:focus { outline: none; border-color: rgb(8, 129, 255); }
-`;
 
 const PrimaryButton = styled.button`
   height: 48px;
@@ -137,15 +140,6 @@ const BackArrow = styled.span`
   }
 `;
 
-// Example country/state data (replace with a real list or API in production)
-const COUNTRY_STATE_MAP = {
-  Nigeria: [
-    'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
-  ],
-  USA: ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'],
-  Canada: ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'Nova Scotia', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan'],
-  // Add more countries and their states as needed
-};
 
 const NIGERIAN_STATES = [
   'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
@@ -166,29 +160,22 @@ const CreateCompanyPage = () => {
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState('');
   const [success, setSuccess] = useState(false);
-  const [countrySearch, setCountrySearch] = useState('');
-  const [stateSearch, setStateSearch] = useState('');
 
   useEffect(() => {
     document.title = 'Qompany - Create Company';
-    if (!user) navigate('/login');
-  }, [user, navigate]);
+  }, []);
 
-  // Remove countryList, filteredCountries, and handleCountrySelect logic
-  const states = countryStates[formData.country] || [];
-  // Remove countryRegionData and related logic
+  // Check authentication on component mount
+  useEffect(() => {
+    checkAuthAndRedirect('/login', true);
+  }, []);
+
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
     setApiError('');
-  };
-
-  const handleStateSelect = (opt) => {
-    setFormData(prev => ({ ...prev, state: opt ? opt.value : '' }));
-    setStateSearch('');
-    if (errors.state) setErrors(prev => ({ ...prev, state: '' }));
   };
 
   const validateForm = () => {
@@ -231,10 +218,9 @@ const CreateCompanyPage = () => {
   };
 
   return (
-    <Container>
-      <Header />
-      <MainContent>
-        <FormCard>
+    <CreateCompanyLayout isAdmin={authService.getUserRole() === 'admin'}>
+      <CreateCompanyContainer>
+        <ContentCard>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
             <BackArrow onClick={() => navigate('/dashboard')} title="Back to dashboard">←</BackArrow>
             <FormTitle style={{ marginBottom: 0 }}>Create Company</FormTitle>
@@ -341,10 +327,9 @@ const CreateCompanyPage = () => {
               {loading ? 'Creating company...' : 'Create Company'}
             </PrimaryButton>
           </Form>
-        </FormCard>
-      </MainContent>
-      <Footer />
-    </Container>
+        </ContentCard>
+      </CreateCompanyContainer>
+    </CreateCompanyLayout>
   );
 };
 

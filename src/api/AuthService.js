@@ -14,8 +14,8 @@ class AuthService {
     localStorage.setItem(this.accessTokenKey, token);
     localStorage.setItem(this.refreshTokenKey, refreshToken);
     localStorage.setItem(this.userKey, JSON.stringify(userData));
-    
-    console.log('AuthService: Authentication data stored');
+    // Dispatch custom event to notify components of auth state change
+    window.dispatchEvent(new Event('authStateChanged'));
   }
 
   // Get access token
@@ -99,7 +99,9 @@ class AuthService {
     localStorage.removeItem(this.accessTokenKey);
     localStorage.removeItem(this.refreshTokenKey);
     localStorage.removeItem(this.userKey);
-    console.log('AuthService: User logged out');
+    
+    // Dispatch custom event to notify components of auth state change
+    window.dispatchEvent(new Event('authStateChanged'));
   }
 
   // Get user display name
@@ -118,6 +120,27 @@ class AuthService {
   getUserRole() {
     const user = this.getUser();
     return user?.role || 'user';
+  }
+
+  // Get a valid access token (refresh if expired)
+  async getValidAccessToken() {
+    if (this.isAuthenticated()) {
+      return this.getAccessToken();
+    }
+    // If not authenticated but refresh token exists, try to refresh
+    const refreshToken = this.getRefreshToken();
+    if (refreshToken) {
+      try {
+        const newToken = await this.refreshAccessToken();
+        return newToken;
+      } catch (error) {
+        this.logout();
+        throw new Error('Session expired. Please log in again.');
+      }
+    } else {
+      this.logout();
+      throw new Error('Session expired. Please log in again.');
+    }
   }
 }
 

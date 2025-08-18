@@ -3,9 +3,13 @@ import { spacing } from '../../config/designSystem';
 import Container from '../ui/Container';
 
 const FooterContainer = styled.footer`
-  background: rgba(0, 0, 0, 0.05);
+  background: white;
   padding: ${spacing.large} 0;
   margin-top: ${spacing.large};
+  @media (max-width: 600px) {
+    padding: 18px 0;
+    margin-top: 18px;
+  }
 `;
 
 const FooterContent = styled.div`
@@ -13,6 +17,11 @@ const FooterContent = styled.div`
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 32px;
   margin-bottom: 32px;
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
 `;
 
 const FooterSection = styled.div`
@@ -21,6 +30,10 @@ const FooterSection = styled.div`
     font-weight: 600;
     margin-bottom: 16px;
     color: #333;
+    @media (max-width: 600px) {
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
   }
   
   ul {
@@ -29,11 +42,17 @@ const FooterSection = styled.div`
   
   li {
     margin-bottom: 8px;
+    @media (max-width: 600px) {
+      margin-bottom: 4px;
+    }
   }
   
   a {
     color: #666;
     transition: color 0.3s ease;
+    @media (max-width: 600px) {
+      font-size: 14px;
+    }
     
     &:hover {
       color: #333;
@@ -47,6 +66,10 @@ const FooterBottom = styled.div`
   text-align: center;
   color: #666;
   font-size: 14px;
+  @media (max-width: 600px) {
+    font-size: 12px;
+    padding-top: 10px;
+  }
 `;
 
 const Footer = () => {
@@ -62,35 +85,14 @@ const Footer = () => {
             </p>
           </FooterSection>
           
-          <FooterSection>
-            <h3>Product</h3>
-            <ul>
-              <li><a href="#features">Features</a></li>
-              <li><a href="#pricing">Pricing</a></li>
-              <li><a href="#security">Security</a></li>
-              <li><a href="#api">API</a></li>
-            </ul>
-          </FooterSection>
-          
-          <FooterSection>
-            <h3>Company</h3>
-            <ul>
-              <li><a href="#about">About</a></li>
-              <li><a href="#careers">Careers</a></li>
-              <li><a href="#blog">Blog</a></li>
-              <li><a href="#press">Press</a></li>
-            </ul>
-          </FooterSection>
           
           <FooterSection>
             <h3>Support</h3>
             <ul>
-              <li><a href="#help">Help Center</a></li>
-              <li><a href="#contact">Contact</a></li>
-              <li><a href="#status">Status</a></li>
-              <li><a href="#docs">Documentation</a></li>
+              <li><a href="#help">Ask Qompany</a></li>
             </ul>
           </FooterSection>
+
         </FooterContent>
         
         <FooterBottom>
