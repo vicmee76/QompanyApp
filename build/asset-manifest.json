@@ -1,17 +1,17 @@
 {
   "files": {
     "main.css": "/static/css/main.56244003.css",
-    "main.js": "/static/js/main.6b705f79.js",
+    "main.js": "/static/js/main.e3ae6bb9.js",
     "static/media/TwemojiMozilla.ttf": "/static/media/TwemojiMozilla.c993f93bd40b647e0b38.ttf",
     "static/media/chat-example.png": "/static/media/chat-example.2536201dc8d719022cd2.png",
     "static/media/logo.png": "/static/media/logo.03c87bedeafd4c14924f.png",
     "static/media/QLogo.png": "/static/media/QLogo.80caa13275f0a516afd9.png",
     "index.html": "/index.html",
     "main.56244003.css.map": "/static/css/main.56244003.css.map",
-    "main.6b705f79.js.map": "/static/js/main.6b705f79.js.map"
+    "main.e3ae6bb9.js.map": "/static/js/main.e3ae6bb9.js.map"
   },
   "entrypoints": [
     "static/css/main.56244003.css",
-    "static/js/main.6b705f79.js"
+    "static/js/main.e3ae6bb9.js"
   ]
 }
