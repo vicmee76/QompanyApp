@@ -8,9 +8,9 @@
           "colors": [
             "#e2ebf8",
             "#e2ebf8",
+            "#e2ebf8",
             "white",
-            "white",
-            "white"
+            "#f8f2ff"
           ],
           "direction": "centered radial"
         },
@@ -116,7 +116,7 @@
         "large": "32px"
       },
       "layout": {
-        "containerMaxWidth": "1280px",
+        "containerMaxWidth": "1500px",
         "breakpoints": {
           "mobile": "640px",
           "tablet": "768px",

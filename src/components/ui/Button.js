@@ -6,6 +6,7 @@ const StyledButton = styled.button`
   padding: ${components.button.default.padding};
   font-size: ${components.button.default.fontSize};
   font-weight: ${components.button.default.fontWeight};
+  min-height: 48px;
   background-color: ${props => 
     props.variant === 'secondary' 
       ? components.button.secondary.backgroundColor 
@@ -18,6 +19,8 @@ const StyledButton = styled.button`
   };
   transition: ${animations.hover.button.transition};
   border-radius: ${components.button.rounded ? '50px' : components.button.default.borderRadius};
+  border: none;
+  cursor: pointer;
   
   &:hover {
     transform: scale(${animations.hover.button.scale});
@@ -27,6 +30,18 @@ const StyledButton = styled.button`
     opacity: 0.6;
     cursor: not-allowed;
     transform: none;
+  }
+  
+  @media (max-width: 768px) {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    min-height: 42px;
+    padding: 9px 14px;
+    font-size: 14px;
   }
 `;
 
