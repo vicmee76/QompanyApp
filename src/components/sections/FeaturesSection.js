@@ -305,7 +305,7 @@ const FeaturesSection = () => {
     <FeaturesContainer id="features">
       <Container>
         <SectionTitle>Features</SectionTitle>
-        <SectionSubtitle>Everything you need to power your company knowledge and AI chat.</SectionSubtitle>
+        <SectionSubtitle>Powerful features designed to transform your customer support and scale your business knowledge effortlessly.</SectionSubtitle>
         <br />
         <FeaturesGrid>
           {features.map((feature, index) => (

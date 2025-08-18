@@ -1374,7 +1374,7 @@ const DashboardPage = () => {
                     {user?.email || 'Not provided'}
                   </div>
                 </div>
-                
+{/*                 
                 <div style={{ marginBottom: '16px' }}>
                   <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
                     User ID
@@ -1382,7 +1382,7 @@ const DashboardPage = () => {
                   <div style={{ fontSize: '12px', fontFamily: 'monospace', color: '#6b7280' }}>
                     {user?.userId || 'Not available'}
                   </div>
-                </div>
+                </div> */}
                 
                 <div>
                   <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>

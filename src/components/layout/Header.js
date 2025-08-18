@@ -4,7 +4,7 @@ import Button from '../ui/Button';
 import Logo from '../ui/Logo';
 import SideNavigation from './SideNavigation';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import authService from '../../api/AuthService';
 import SubscriptionPlanService from '../../api/SubscriptionPlanService';
 
@@ -252,6 +252,7 @@ const Header = () => {
   const [userRole, setUserRole] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const subscriptionPlanService = new SubscriptionPlanService();
 
   useEffect(() => {
@@ -457,7 +458,10 @@ const Header = () => {
         </MobileMenu>
       </HeaderContainer>
       
-      <SideNavigation isAdmin={userRole === 'admin'} />
+      {/* Only show SideNavigation if user is admin and not on auth pages */}
+      {isAuthenticated && userRole === 'admin' && !['/login', '/signup'].includes(location.pathname) && (
+        <SideNavigation isAdmin={userRole === 'admin'} />
+      )}
     </>
   );
 };

@@ -6,6 +6,7 @@ import FeaturesSection from '../components/sections/FeaturesSection';
 import AIChatFeature from '../components/sections/AIChatFeature';
 import PricingSection from '../components/sections/PricingSection';
 import Footer from '../components/layout/Footer';
+import TestimonialsSection from '../components/sections/TestimonialsSection';
 
 const MainContent = styled.main`
   padding: 0;
@@ -44,6 +45,8 @@ const LandingPage = () => {
         <AIChatFeature />
         <SectionSpacer />
         <FeaturesSection />
+        <SectionSpacer />
+        <TestimonialsSection />
         <SectionSpacer />
         <PricingSection />
         <SectionSpacer />
